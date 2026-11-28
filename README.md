@@ -1,16 +1,23 @@
-# Central de Organização do WhatsApp
+# Central do Escritório
 
-App web de arquivo único (`index.html`) para organizar o atendimento de clientes pelo WhatsApp no escritório.
+Central de comando do escritório para organizar o atendimento feito pelo WhatsApp Business. É um app de arquivo único (`index.html`) que abre no Chrome ou no Edge do notebook e também no celular.
 
-## Como usar
-Abra o `index.html` no navegador (computador ou celular). Os dados ficam salvos **apenas neste navegador**. Os arquivos anexados também ficam no navegador. Use **Backup** com frequência (o backup inclui os arquivos) e **Restaurar** para levar os dados a outro aparelho.
+## Telas
+- **Início:** saudação, “Seu dia” (o que falta para zerar o dia) e um painel com o que está para responder, as promessas abertas e os compromissos de hoje.
+- **WhatsApp:**
+  - **Para responder:** conversas em que a última mensagem é do cliente ou do parceiro.
+  - **O que prometi:** frases suas que parecem compromisso (“vou verificar”, “amanhã te mando”).
+  - **Anexos para organizar:** fotos e PDFs recebidos. Você escolhe o cliente e o tipo de documento, com sugestão automática.
+  - **Conversas importadas.**
+- **Escritório:**
+  - Funil de clientes.
+  - Clientes, com a competência da JF-MA por município.
+  - Documentos por parceiro e por cliente.
+  - Agenda: perícias, audiências, prazos e retornos.
+- **Parceiros (corretores):** clientes de cada parceiro, documentos pendentes e cobrança pelo WhatsApp.
 
-## Funcionalidades
-- **Corretores:** cadastro de corretores (WhatsApp, e-mail, região, PIX). Cada cliente fica vinculado a um corretor, com a contagem de clientes e de documentos pendentes por corretor.
-- **Documentos por corretor e por cliente:** checklist de cada cliente com a situação de cada documento (pendente, recebido, conferido) e anexos em PDF ou foto. Os documentos aparecem agrupados por corretor, e um botão cobra as pendências pelo WhatsApp, do cliente ou do corretor (uma lista única com todos os clientes dele).
-- **Funil (kanban):** etapas como Novo contato, Triagem, Aguardando documentos, Requerimento administrativo, Ação ajuizada, Aguardando perícia/audiência e Concluído. Para mudar a etapa, basta arrastar o cartão.
-- **Competência territorial da JF-MA:** ao informar o município, o app mostra se o caso é da Seção Judiciária do Maranhão (São Luís) ou de uma das Subseções de Bacabal, Balsas, Caxias ou Imperatriz.
-- **Mensagens prontas:** modelos editáveis com variáveis (`{primeiro_nome}`, `{vara}`, `{processo}`, `{docs}`, `{retorno}`…). A mensagem é enviada pelo WhatsApp (wa.me) já preenchida.
-- **Retornos:** lista de retornos de hoje e atrasados.
-- **Busca e filtros:** por nome, telefone, CPF, processo, etiqueta, área e Seção/Subseção.
-- **Exportação:** backup em JSON e planilha CSV, que abre no Excel.
+## Como trazer as conversas do WhatsApp Business (sem nuvem de terceiros)
+1. No celular: abra a conversa › ⋮ Mais › **Exportar conversa › Incluir mídia** › salve no **OneDrive**, na pasta `Importar WhatsApp`.
+2. No notebook: em **Configurações e pasta**, conecte a pasta do OneDrive. A central lê as conversas novas sozinha, guarda os cadastros em `central-dados.json` e salva os documentos em `Documentos/Parceiro/Cliente/`.
+
+Sem pasta conectada, use **📥 Importar conversa** e escolha o `.zip`.

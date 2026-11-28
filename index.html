@@ -3,77 +3,151 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Central WhatsApp</title>
+<title>Central do Escritório</title>
 <style>
 :root{
-  --bg:#f5f6f4;--surface:#fff;--surface2:#eef1ee;--text:#1b1f1d;--muted:#5d6661;--border:#d9ded9;
-  --accent:#128c4a;--accent-ink:#fff;--warn:#b25e00;--danger:#b3261e;--chip:#e3f2e8;
+  --bg:#f4f5f8;--surface:#fff;--surface2:#eef0f5;--text:#1a1d29;--muted:#5d6375;--border:#dde0e8;
+  --accent:#3a4bb5;--accent-ink:#fff;--wa:#128c4a;--wa-ink:#fff;--warn:#a85a00;--danger:#b3261e;--ok:#1d7d45;--chip:#e6e9f7;
+  --side:#161b33;--side-text:#d7dbef;--side-muted:#8a90ad;--side-hi:#262d52;
+  --hero1:#1d2450;--hero2:#4a3fb0;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#121614;--surface:#1b201d;--surface2:#232a26;--text:#e7ece9;--muted:#9aa59f;--border:#2f3833;
-  --accent:#3cc47c;--accent-ink:#06140c;--warn:#f0a34a;--danger:#f2786f;--chip:#1f3a2a;}}
+  --bg:#0f1117;--surface:#181b24;--surface2:#21252f;--text:#e6e8ef;--muted:#9aa0b2;--border:#2c3140;
+  --accent:#8c9bff;--accent-ink:#0d1030;--wa:#3cc47c;--wa-ink:#06140c;--warn:#f0a34a;--danger:#f2786f;--ok:#4fd08a;--chip:#252b48;
+  --side:#0b0d18;--side-hi:#1c2142;}}
 :root[data-theme="dark"]{
-  --bg:#121614;--surface:#1b201d;--surface2:#232a26;--text:#e7ece9;--muted:#9aa59f;--border:#2f3833;
-  --accent:#3cc47c;--accent-ink:#06140c;--warn:#f0a34a;--danger:#f2786f;--chip:#1f3a2a;}
+  --bg:#0f1117;--surface:#181b24;--surface2:#21252f;--text:#e6e8ef;--muted:#9aa0b2;--border:#2c3140;
+  --accent:#8c9bff;--accent-ink:#0d1030;--wa:#3cc47c;--wa-ink:#06140c;--warn:#f0a34a;--danger:#f2786f;--ok:#4fd08a;--chip:#252b48;
+  --side:#0b0d18;--side-hi:#1c2142;}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
-header h1{font-size:18px;margin:0 auto 0 0}
 button,select,input,textarea{font:inherit;color:inherit}
 button{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.wa{background:var(--wa);color:var(--wa-ink);border-color:var(--wa)}
 button.danger{color:var(--danger)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;width:100%}
-nav.tabs{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}
-nav.tabs button{border-radius:8px 8px 0 0;border-bottom:none}
-nav.tabs button[aria-selected="true"]{background:var(--surface);font-weight:600}
-main{padding:0 16px 40px}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:0 10px 10px 10px;padding:14px}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+h1,h2,h3{line-height:1.2}
+
+/* Layout */
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:var(--side-text);padding:18px 12px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.brand{padding:0 8px 16px}
+.brand b{display:block;font-size:18px;color:#fff}
+.brand span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--side-muted)}
+.side h4{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--side-muted);margin:16px 8px 6px;font-weight:600}
+.side nav button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--side-text);text-align:left;padding:7px 8px;border-radius:8px}
+.side nav button:hover{background:var(--side-hi)}
+.side nav button[aria-current="page"]{background:var(--side-hi);color:#fff;font-weight:600}
+.side nav .lbl{flex:1}
+.badge{background:#5b63d6;color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;min-width:22px;text-align:center}
+.content{min-width:0;padding:0 24px 48px}
+.topbar{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:14px 0;flex-wrap:wrap}
+@media (max-width:820px){
+  .app{display:block}
+  .side{position:sticky;top:0;z-index:10;height:auto;padding:8px 8px 6px;overflow-x:auto;overflow-y:hidden}
+  .brand,.side h4{display:none}
+  .side nav{display:flex;gap:4px;width:max-content}
+  .side nav .grp{display:contents}
+  .side nav button{white-space:nowrap;width:auto}
+  .content{padding:0 16px 40px}
+}
+
+/* Início */
+.date{font-size:12px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.hello{font-size:30px;margin:6px 0 2px}
+.muted{color:var(--muted)}
+.hint{font-size:13px;color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.day{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin:16px 0}
+.day-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.daychip{border-radius:999px;display:flex;align-items:center;gap:6px;font-size:14px}
+.daychip .n{background:var(--accent);color:var(--accent-ink);border-radius:999px;font-size:12px;padding:0 7px}
+.daychip.ok{color:var(--ok)}
+.hero{background:linear-gradient(120deg,var(--hero1),var(--hero2));color:#fff;border-radius:16px;padding:20px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+.hero .eyebrow{color:#c3c8f2}
+.hero h2{margin:4px 0;font-size:24px}
+.hero .live{font-size:13px;color:#cfe9d9;margin-bottom:12px}
+.hero button.light{background:#fff;color:#1d2450;border-color:#fff}
+.hero button.ghost{background:transparent;color:#fff;border-color:#ffffff66}
+.hero-r{display:grid;grid-template-columns:repeat(3,minmax(90px,1fr));gap:4px 14px;align-content:center}
+.hero-r div{border-left:1px solid #ffffff33;padding-left:12px}
+.hero-r b{display:block;font-size:28px}
+.hero-r span{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#c3c8f2}
+@media (max-width:560px){.hero-r{grid-template-columns:repeat(3,1fr)}.hero-r b{font-size:22px}}
+.banner{display:block;width:100%;text-align:left;margin:12px 0;background:var(--chip);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.banner.warn{background:transparent;border-color:var(--warn);color:var(--warn)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin:12px 0}
+.card-i{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:left;display:block;width:100%}
+.card-i .ic{font-size:18px}
+.card-i b{display:block;font-size:20px;margin-top:4px}
+h3.sec{font-size:15px;margin:22px 0 8px}
+
+/* Listas e painéis */
+.vh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.vh h2{margin:0;font-size:22px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px;margin-top:12px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .toolbar>*{flex:1 1 160px;width:auto;min-width:0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
-.stat{background:var(--surface2);border-radius:8px;padding:8px 10px}
-.stat b{display:block;font-size:22px}
-.stat span{color:var(--muted);font-size:13px}
-.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
-.col{flex:0 0 250px;background:var(--surface2);border-radius:10px;padding:8px;min-height:120px}
-.col h3{font-size:13px;margin:2px 4px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.col.over{outline:2px dashed var(--accent)}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:grab}
-.card .name{font-weight:600}
-.card .meta{color:var(--muted);font-size:13px}
+.item{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.item-main{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.tag{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;font-size:12px;margin:2px 4px 0 0}
 .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;font-size:12px;margin:2px 4px 0 0}
 .chip.pend{background:transparent;border:1px solid var(--warn);color:var(--warn)}
 .due{color:var(--warn);font-weight:600}
 .late{color:var(--danger);font-weight:600}
-.row-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-.row-actions button{padding:4px 8px;font-size:13px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.row-actions button{padding:5px 9px;font-size:13px}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-top:12px}
+.col{flex:0 0 250px;background:var(--surface2);border-radius:10px;padding:8px;min-height:120px}
+.col h3{font-size:12px;margin:2px 4px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.col.over{outline:2px dashed var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:grab}
+.card .name{font-weight:600}
+.card .meta{color:var(--muted);font-size:13px}
+.card .row-actions{margin-top:6px}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top}
 th{font-size:13px;color:var(--muted)}
 .table-wrap{overflow-x:auto}
-dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:0;width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
-dialog::backdrop{background:#0007}
+.group{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px;background:var(--surface)}
+.group-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.group-h h3{margin:0;font-size:16px}
+.cli{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.cli .cli-name{flex:1 1 200px;min-width:0}
+.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar>i{display:block;height:100%;background:var(--ok)}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.steps{margin:6px 0 0;padding-left:20px}
+.steps li{margin:4px 0}
+
+/* Triagem de anexos */
+.tri{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--border);align-items:flex-start}
+.tri-prev{flex:0 0 72px;height:72px;border-radius:8px;overflow:hidden;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted);font-size:13px}
+.tri-prev img{width:100%;height:100%;object-fit:cover}
+.tri-main{flex:1;min-width:0}
+.ctx{font-size:13px;background:var(--surface2);border-radius:8px;padding:6px 8px;margin:6px 0;overflow-wrap:anywhere}
+.tri-form{display:flex;flex-wrap:wrap;gap:6px}
+.tri-form select,.tri-form input{flex:1 1 170px;width:auto;min-width:0}
+.tri-form button{padding:6px 10px;font-size:13px}
+
+/* Diálogos */
+dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:#0008}
 dialog form{padding:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:560px){.grid2{grid-template-columns:1fr}}
 label{display:block;font-size:13px;color:var(--muted)}
 label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
 .full{grid-column:1/-1}
-.hint{font-size:13px;color:var(--muted);margin-top:4px}
 .jur{background:var(--chip);border-radius:8px;padding:8px 10px;font-size:14px}
-.tpl{border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px}
+.tpl{border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px;background:var(--surface)}
 .tpl textarea{min-height:90px}
-.empty{color:var(--muted);text-align:center;padding:24px}
 .right{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
-.group{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px}
-.group-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
-.group-h h3{margin:0;font-size:16px}
-.cli{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
-.cli .cli-name{flex:1 1 200px;min-width:0}
-.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}
-.bar>i{display:block;height:100%;background:var(--accent)}
 .doc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border)}
 .doc-row .doc-name{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
 .doc-row select{width:auto}
@@ -81,51 +155,51 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
 .doc-add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .doc-add input{flex:1 1 200px;width:auto}
 .status-pendente{color:var(--warn)}
-.status-conferido{color:var(--accent)}
+.status-conferido{color:var(--ok)}
+.chat{background:var(--surface2);border-radius:10px;padding:10px;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:85%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.msg.me{align-self:flex-end;background:var(--chip)}
+.msg small{display:block;color:var(--muted);font-size:11px}
+.msg button{margin-top:4px;padding:3px 8px;font-size:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:calc(100vw - 32px)}
+#toast.show{opacity:1}
 </style>
 </head>
 <body>
-<header>
-  <h1>Central de Organização do WhatsApp</h1>
-  <button class="primary" id="btnNew">+ Novo cliente</button>
-  <button id="btnExport" title="Baixar backup completo, com os arquivos">Backup</button>
-  <button id="btnImport" title="Restaurar backup">Restaurar</button>
-  <button id="btnCsv">Exportar CSV</button>
-  <button id="btnTheme" aria-label="Alternar tema">◐</button>
-  <input type="file" id="fileImport" accept="application/json" hidden>
-  <input type="file" id="docFile" multiple hidden>
-</header>
-
-<nav class="tabs" role="tablist">
-  <button role="tab" data-tab="board" aria-selected="true">Funil</button>
-  <button role="tab" data-tab="list" aria-selected="false">Clientes</button>
-  <button role="tab" data-tab="docs" aria-selected="false">Documentos</button>
-  <button role="tab" data-tab="corretores" aria-selected="false">Corretores</button>
-  <button role="tab" data-tab="today" aria-selected="false">Retornos</button>
-  <button role="tab" data-tab="templates" aria-selected="false">Modelos de mensagem</button>
-</nav>
-
-<main>
-  <section class="panel">
-    <div class="stats" id="stats"></div>
-    <div class="toolbar" id="filters">
-      <input id="q" type="search" placeholder="Buscar cliente, telefone, CPF, processo, documento, corretor…">
-      <select id="fCor" aria-label="Filtrar por corretor"></select>
-      <select id="fArea"><option value="">Todas as áreas</option></select>
-      <select id="fJur"><option value="">Todas as Seções/Subseções</option></select>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b id="brandName">Central do Escritório</b><span>Central de comando</span></div>
+    <nav id="nav" aria-label="Seções"></nav>
+  </aside>
+  <div class="content">
+    <div class="topbar">
+      <button id="btnImportTop">📥 Importar conversa</button>
+      <button class="primary" id="btnNew">+ Novo cliente</button>
+      <button id="btnTheme" aria-label="Alternar tema claro/escuro">◐</button>
     </div>
-    <div id="view"></div>
-  </section>
-</main>
+    <div class="toolbar" id="filters" hidden>
+      <input id="q" type="search" placeholder="Buscar cliente, telefone, CPF, processo, documento, parceiro…">
+      <select id="fCor" aria-label="Filtrar por parceiro"></select>
+      <select id="fArea" aria-label="Filtrar por área"><option value="">Todas as áreas</option></select>
+      <select id="fJur" aria-label="Filtrar por Seção/Subseção"><option value="">Todas as Seções/Subseções</option></select>
+    </div>
+    <main id="view"></main>
+  </div>
+</div>
+
+<input type="file" id="impFile" accept=".zip,.txt" multiple hidden>
+<input type="file" id="fileImport" accept="application/json" hidden>
+<input type="file" id="docFile" multiple hidden>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <dialog id="dlg">
   <form method="dialog" id="frm">
     <h2 id="dlgTitle" style="margin-top:0">Novo cliente</h2>
     <div class="grid2">
       <label class="full">Nome*<input name="nome" required></label>
-      <label>WhatsApp* (com DDD)<input name="tel" required inputmode="tel" placeholder="(98) 98888-7777"></label>
+      <label>WhatsApp (com DDD)<input name="tel" inputmode="tel" placeholder="(98) 98888-7777"></label>
       <label>CPF<input name="cpf" inputmode="numeric"></label>
-      <label>Corretor responsável<select name="corretorId"></select></label>
+      <label>Parceiro (corretor) que indicou<select name="corretorId"></select></label>
       <label>Município do cliente (MA)<input name="cidade" list="cidades" autocomplete="off"></label>
       <div class="full jur" id="jurBox">Informe o município para ver em qual Justiça Federal o processo deve ser ajuizado.</div>
       <label>Área / Tipo de demanda<select name="area"></select></label>
@@ -133,12 +207,12 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
       <label>Próximo retorno<input type="date" name="retorno"></label>
       <label>Nº do processo<input name="processo" placeholder="0000000-00.0000.4.01.3700"></label>
       <label>Origem<select name="origem">
-        <option>Corretor</option><option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Grupo de WhatsApp</option><option>Retorno de cliente</option><option>Outro</option>
+        <option>Parceiro (corretor)</option><option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Grupo de WhatsApp</option><option>Retorno de cliente</option><option>Outro</option>
       </select></label>
       <label class="full">Etiquetas (separe por vírgula)<input name="tags" placeholder="urgente, idoso, prioridade"></label>
       <label class="full">Anotações<textarea name="notas" rows="3"></textarea></label>
     </div>
-    <p class="hint">Os documentos do cliente são organizados no botão “📁 Documentos”, depois de salvar.</p>
+    <p class="hint">Os documentos do cliente ficam no botão “📁 Documentos”.</p>
     <div class="right">
       <button type="button" class="danger" id="btnDel" hidden>Excluir</button>
       <button value="cancel" formnovalidate>Cancelar</button>
@@ -149,7 +223,7 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
 
 <dialog id="dlgCor">
   <form method="dialog" id="frmCor">
-    <h2 id="corTitle" style="margin-top:0">Novo corretor</h2>
+    <h2 id="corTitle" style="margin-top:0">Novo parceiro</h2>
     <div class="grid2">
       <label class="full">Nome*<input name="nome" required></label>
       <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(98) 98888-7777"></label>
@@ -179,9 +253,8 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
       <button type="button" id="docChecklist">Adicionar checklist básico</button>
       <button type="button" id="docUpload">📎 Anexar arquivos</button>
       <button type="button" id="docAskCli">💬 Pedir pendentes ao cliente</button>
-      <button type="button" id="docAskCor">💬 Pedir pendentes ao corretor</button>
+      <button type="button" id="docAskCor">💬 Pedir pendentes ao parceiro</button>
     </div>
-    <p class="hint">Os arquivos anexados ficam guardados neste navegador. Faça backup com frequência.</p>
     <div class="right"><button value="cancel">Fechar</button></div>
   </form>
 </dialog>
@@ -194,7 +267,46 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
     <div class="right">
       <button value="cancel">Fechar</button>
       <button type="button" id="btnCopy">Copiar</button>
-      <button type="button" class="primary" id="btnSend">Abrir no WhatsApp</button>
+      <button type="button" class="wa" id="btnSend">Abrir no WhatsApp</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgImp">
+  <form method="dialog" id="frmImp">
+    <h2 style="margin-top:0">Importar conversa do WhatsApp</h2>
+    <div id="impBody"></div>
+    <div class="right">
+      <button value="cancel" formnovalidate>Cancelar</button>
+      <button class="primary" value="ok">Importar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgConv">
+  <form method="dialog">
+    <h2 style="margin:0" id="convTitle">Conversa</h2>
+    <p class="hint" id="convSub"></p>
+    <div class="chat" id="convChat"></div>
+    <div class="right" id="convActions"></div>
+  </form>
+</dialog>
+
+<dialog id="dlgEv">
+  <form method="dialog" id="frmEv">
+    <h2 id="evTitle" style="margin-top:0">Novo compromisso</h2>
+    <div class="grid2">
+      <label>Tipo<select name="tipo"><option>Perícia</option><option>Audiência</option><option>Atendimento</option><option>Prazo</option><option>Reunião com parceiro</option><option>Outro</option></select></label>
+      <label>Cliente<select name="clienteId"></select></label>
+      <label>Data*<input type="date" name="data" required></label>
+      <label>Hora<input type="time" name="hora"></label>
+      <label class="full">Local<input name="local" placeholder="Ex.: Subseção de Bacabal, sala de perícias"></label>
+      <label class="full">Anotações<textarea name="notas" rows="2"></textarea></label>
+    </div>
+    <div class="right">
+      <button type="button" class="danger" id="btnEvDel" hidden>Excluir</button>
+      <button value="cancel" formnovalidate>Cancelar</button>
+      <button class="primary" value="save">Salvar</button>
     </div>
   </form>
 </dialog>
@@ -224,10 +336,16 @@ const jurShort = jur => jur.replace("Subseção Judiciária de","SSJ").replace("
 
 /* ===== Configuração ===== */
 const ETAPAS = ["Novo contato","Triagem","Aguardando documentos","Em análise","Requerimento administrativo","Ação ajuizada","Aguardando perícia/audiência","Concluído"];
-const AREAS = ["Previdenciário – Aposentadoria","Previdenciário – BPC/LOAS","Previdenciário – Auxílio-doença/Incapacidade","Previdenciário – Pensão por morte","Previdenciário – Salário-maternidade","Revisão de benefício","Servidor público federal","FGTS / Caixa","Saúde (União)","Outro"];
+const AREAS = ["Previdenciário – Aposentadoria","Previdenciário – BPC/LOAS","Previdenciário – Auxílio-doença/Incapacidade","Previdenciário – Pensão por morte","Previdenciário – Salário-maternidade","Seguro-defeso (pescador artesanal)","Segurado especial (rural/pesca)","Revisão de benefício","Servidor público federal","FGTS / Caixa","Saúde (União)","Outro"];
 const DOC_STATUS = {pendente:"Pendente", recebido:"Recebido", conferido:"Conferido ✓"};
 const CHECKLIST = ["RG ou CNH","CPF","Comprovante de residência","Procuração assinada","Contrato de honorários","Declaração de hipossuficiência"];
-const DOC_SUG = [...CHECKLIST,"CNIS","Carteira de trabalho","Laudos e exames médicos","Receitas médicas","Indeferimento do INSS","Carta de concessão","Certidão de nascimento","Certidão de casamento","Certidão de óbito","CadÚnico","Autodeclaração rural","Documentos de atividade rural","Contracheques","Extrato do FGTS"];
+const DOC_SUG = [...CHECKLIST,"CNIS","Carteira de trabalho","Laudos e exames médicos","Receitas médicas","Indeferimento do INSS","Carta de concessão","Certidão de nascimento","Certidão de casamento","Certidão de óbito","CadÚnico","Autodeclaração rural","Documentos de atividade rural","RGP / Carteira de pescador","Declaração da colônia de pescadores","Comprovantes de venda do pescado","Contracheques","Extrato do FGTS"];
+const DOC_GUESS = [[/\brgp\b|registro geral da pesca|carteira de pescador/i,"RGP / Carteira de pescador"],[/\brg\b|identidade|\bcnh\b/i,"RG ou CNH"],[/\bcpf\b/i,"CPF"],[/comprovante de (resid|endere)|conta de (luz|energia|[áa]gua)/i,"Comprovante de residência"],
+  [/laudo|exame|atestado/i,"Laudos e exames médicos"],[/receita/i,"Receitas médicas"],[/\bcnis\b/i,"CNIS"],[/carteira de trabalho|\bctps\b/i,"Carteira de trabalho"],
+  [/\brgp\b|registro geral da pesca|carteira de pescador/i,"RGP / Carteira de pescador"],[/col[ôo]nia/i,"Declaração da colônia de pescadores"],
+  [/procura[çc][ãa]o/i,"Procuração assinada"],[/contrato/i,"Contrato de honorários"],[/hipossufici/i,"Declaração de hipossuficiência"],
+  [/certid[ãa]o de nasc/i,"Certidão de nascimento"],[/certid[ãa]o de casa/i,"Certidão de casamento"],[/[óo]bito/i,"Certidão de óbito"],
+  [/cad ?[úu]nico|cadastro [úu]nico/i,"CadÚnico"],[/indeferi/i,"Indeferimento do INSS"],[/autodeclara/i,"Autodeclaração rural"]];
 const DEFAULT_TPLS = [
  {nome:"Boas-vindas", texto:"Olá, {primeiro_nome}! Tudo bem? Aqui é do escritório. Recebemos seu contato e vamos te ajudar com sua demanda de {area}. Pode me contar brevemente a sua situação?"},
  {nome:"Pedido de documentos", texto:"Olá, {primeiro_nome}! Para darmos andamento ao seu caso, precisamos dos seguintes documentos:\n{docs}\n\nPode enviar fotos legíveis por aqui mesmo. Obrigado!"},
@@ -235,30 +353,14 @@ const DEFAULT_TPLS = [
  {nome:"Lembrete de perícia/audiência", texto:"Olá, {primeiro_nome}! Lembrete: sua perícia/audiência está marcada para {retorno}. Leve documento com foto e todos os laudos e exames médicos. Qualquer dúvida, estamos à disposição."},
  {nome:"Retorno / acompanhamento", texto:"Olá, {primeiro_nome}! Passando para dar um retorno sobre o seu caso. Alguma novidade por aí? Conseguiu separar os documentos?"}
 ];
-
-/* ===== Armazenamento ===== */
-const KEY = "central-whatsapp-v1";
-let state = {contatos:[], corretores:[], modelos:DEFAULT_TPLS.slice()};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.contatos)) state = s; } catch(e){}
-function migrate(){
-  if (!Array.isArray(state.corretores)) state.corretores = [];
-  if (!Array.isArray(state.modelos) || !state.modelos.length) state.modelos = DEFAULT_TPLS.slice();
-  for (const c of state.contatos){
-    if (!Array.isArray(c.documentos)) c.documentos = (c.docs||"").split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).map(n=>({id:uid(),nome:n,status:"pendente"}));
-    delete c.docs;
-  }
-}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ alert("Não foi possível salvar neste navegador."); } };
-let tab = "board"; try { tab = localStorage.getItem(KEY+"-tab") || "board"; } catch(e){}
-
-/* Arquivos anexados ficam no IndexedDB do navegador */
-const idb = (()=>{ let p;
-  const open = () => p || (p = new Promise((res,rej)=>{ const r = indexedDB.open("central-whatsapp-arquivos",1);
-    r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
-  const tx = (mode, fn) => open().then(db => new Promise((res,rej)=>{ const t = db.transaction("files",mode); const r = fn(t.objectStore("files"));
-    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
-  return { put:(k,v)=>tx("readwrite",s=>s.put(v,k)), get:k=>tx("readonly",s=>s.get(k)), del:k=>tx("readwrite",s=>s.delete(k)) };
-})();
+const PROMISE_RE = /\b(vou|vamos|irei|iremos|fico de|ficamos de|prometo|assim que|amanh[ãa]|depois te|te (mando|envio|passo|aviso|retorno|ligo|falo|confirmo))\b/i;
+const MEDIA_KEEP = /\.(jpe?g|png|heic|webp|pdf|docx?|xlsx?|odt|ods)$/i;
+const MIME = {jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",heic:"image/heic",pdf:"application/pdf",doc:"application/msword",
+  docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  odt:"application/vnd.oasis.opendocument.text",ods:"application/vnd.oasis.opendocument.spreadsheet"};
+const extOf = n => ((n||"").match(/\.([a-z0-9]{1,5})$/i)||[])[1]?.toLowerCase() || "";
+const mimeOf = n => MIME[extOf(n)] || "application/octet-stream";
+const isImg = n => /^(jpe?g|png|webp)$/.test(extOf(n));
 
 /* ===== Utilidades ===== */
 const $ = s => document.querySelector(s);
@@ -267,16 +369,267 @@ function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(
 const digits = s => (s||"").replace(/\D/g,"");
 const waNumber = t => { let d = digits(t); if (d.length===10||d.length===11) d = "55"+d; return d; };
 const fmtTel = t => { const d = digits(t).replace(/^55(?=\d{10,11}$)/,""); return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:(t||""); };
-const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const isoDay = d => { d = new Date(d); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const today = () => isoDay(Date.now());
 const fmtDate = s => s ? s.split("-").reverse().join("/") : "";
+const fmtDT = ms => { const d = new Date(ms); return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); };
+const ago = ms => { const m = Math.round((Date.now()-ms)/60000); if (m<60) return `há ${Math.max(1,m)} min`; const h = Math.round(m/60); if (h<24) return `há ${h} h`; const d = Math.round(h/24); return d===1?"há 1 dia":`há ${d} dias`; };
 const dueClass = r => !r ? "" : r < today() ? "late" : r === today() ? "due" : "";
-const fmtSize = n => n>1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB";
-const corOf = c => state.corretores.find(k=>k.id===c.corretorId) || null;
+const fmtSize = n => n>1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round((n||0)/1024))+" KB";
+const trunc = (s,n) => (s||"").length>n ? s.slice(0,n-1)+"…" : (s||"");
+const safeName = s => (s||"sem nome").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"-").replace(/\s+/g," ").trim().slice(0,80) || "sem nome";
+const bullets = arr => arr.map(s=>"• "+s).join("\n");
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove("show"), 2800); }
+
+/* ===== Estado ===== */
+const KEY = "central-whatsapp-v1";
+let state = {}; try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(_){ state = {}; }
+function migrate(){
+  const s = state;
+  for (const k of ["contatos","corretores","conversas","promessas","agenda"]) if (!Array.isArray(s[k])) s[k] = [];
+  if (!Array.isArray(s.modelos) || !s.modelos.length) s.modelos = DEFAULT_TPLS.slice();
+  if (!s.config || typeof s.config!=="object") s.config = {};
+  if (!s.importados || typeof s.importados!=="object") s.importados = {};
+  for (const c of s.contatos){
+    if (!Array.isArray(c.documentos)) c.documentos = (c.docs||"").split(/\n|,|;/).map(x=>x.trim()).filter(Boolean).map(n=>({id:uid(),nome:n,status:"pendente"}));
+    delete c.docs;
+  }
+  for (const v of s.conversas){ v.anexos = v.anexos||{}; v.pv = v.pv||[]; }
+}
+migrate();
+let fsTimer;
+function save(){
+  state.savedAt = Date.now();
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast("Não foi possível salvar neste navegador."); }
+  if (FS.ok){ clearTimeout(fsTimer); fsTimer = setTimeout(()=>FS.write([], "central-dados.json", JSON.stringify(state)).catch(()=>{}), 800); }
+}
+const corOf = c => c && state.corretores.find(k=>k.id===c.corretorId) || null;
+const cliById = id => state.contatos.find(c=>c.id===id) || null;
+const corById = id => state.corretores.find(k=>k.id===id) || null;
 const docStats = c => { const d = c.documentos||[]; const ok = d.filter(x=>x.status!=="pendente").length; return {total:d.length, ok, pend:d.length-ok}; };
 const pendDocs = c => (c.documentos||[]).filter(x=>x.status==="pendente").map(x=>x.nome);
-const bullets = arr => arr.map(s=>"• "+s).join("\n");
+const sortedCors = () => state.corretores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+const sortedClis = () => state.contatos.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+const paraResponder = v => v.ultima && v.ultima.deles && !(v.respondidaEm >= v.ultima.t);
+const convRef = v => v.tipo==="parceiro" ? corById(v.ref) : v.tipo==="cliente" ? cliById(v.ref) : null;
+const convLabel = v => { const r = convRef(v); return r ? (v.tipo==="parceiro"?"Parceiro":"Cliente") : "Não vinculada"; };
 
-migrate();
+/* ===== Armazenamento de arquivos e conversas (IndexedDB) ===== */
+const idb = (()=>{ let p;
+  const open = () => p || (p = new Promise((res,rej)=>{ const r = indexedDB.open("central-whatsapp-arquivos",2);
+    r.onupgradeneeded = () => { for (const s of ["files","chats","meta"]) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = (store, mode, fn) => open().then(db => new Promise((res,rej)=>{ const t = db.transaction(store,mode); const r = fn(t.objectStore(store));
+    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
+  return { put:(k,v,s="files")=>tx(s,"readwrite",o=>o.put(v,k)), get:(k,s="files")=>tx(s,"readonly",o=>o.get(k)), del:(k,s="files")=>tx(s,"readwrite",o=>o.delete(k)) };
+})();
+
+/* ===== Pasta de sincronização (OneDrive ou outra pasta do notebook) ===== */
+const FS = {
+  dir:null, ok:false, supported: typeof window.showDirectoryPicker === "function",
+  async connect(){
+    const h = await window.showDirectoryPicker({id:"central-escritorio", mode:"readwrite"});
+    this.dir = h; this.ok = true; try { await idb.put("dir", h, "meta"); } catch(_){}
+    await this.afterConnect();
+  },
+  async restore(){ try { const h = await idb.get("dir","meta"); if (!h) return; this.dir = h; this.ok = (await h.queryPermission({mode:"readwrite"}))==="granted"; } catch(_){} },
+  async regrant(){ if (!this.dir) return; this.ok = (await this.dir.requestPermission({mode:"readwrite"}))==="granted"; if (this.ok) await this.afterConnect(); else render(); },
+  async forget(){ this.dir = null; this.ok = false; try { await idb.del("dir","meta"); } catch(_){} render(); },
+  async sub(path){ let d = this.dir; for (const part of path) d = await d.getDirectoryHandle(safeName(part), {create:true}); return d; },
+  async write(path, name, data){ const d = await this.sub(path); const fh = await d.getFileHandle(safeName(name), {create:true}); const w = await fh.createWritable(); await w.write(data); await w.close(); },
+  async readState(){ try { const f = await (await this.dir.getFileHandle("central-dados.json")).getFile(); return JSON.parse(await f.text()); } catch(_){ return null; } },
+  async afterConnect(){
+    const d = await this.readState();
+    if (d && Array.isArray(d.contatos) && (d.savedAt||0) > (state.savedAt||0) &&
+        confirm(`Encontrei dados mais recentes na pasta “${this.dir.name}” (salvos em ${fmtDT(d.savedAt)}). Carregar esses dados neste aparelho?`)){ state = d; migrate(); }
+    await this.sub(["Importar WhatsApp"]); await this.sub(["Documentos"]);
+    save(); render(); await this.scan(false);
+  },
+  async scan(manual){
+    if (!this.ok) return;
+    const d = await this.sub(["Importar WhatsApp"]), novos = [];
+    for await (const [name, h] of d.entries()) if (h.kind==="file" && /\.(zip|txt)$/i.test(name)){
+      const f = await h.getFile(), key = `${f.name}|${f.size}|${f.lastModified}`;
+      if (!state.importados[key]) novos.push([f,key]);
+    }
+    if (!novos.length){ if (manual) toast("Nenhuma conversa nova na pasta “Importar WhatsApp”."); return; }
+    let n = 0;
+    for (const [f,key] of novos){ try { if (await importOne(f)) n++; } catch(e){ alert(`Não consegui ler “${f.name}”.`); } state.importados[key] = Date.now(); }
+    if (n) state.config.ultimaLeitura = Date.now();
+    save(); render(); if (n) toast(`${n} conversa(s) importada(s) da pasta.`);
+  }
+};
+async function saveDocToFolder(c, d){
+  if (!FS.ok || !d.fileId) return;
+  try { const blob = await idb.get(d.fileId); if (!blob) return;
+    const ext = extOf(d.fileName) ? "."+extOf(d.fileName) : "";
+    await FS.write(["Documentos", corOf(c)?.nome || "Sem parceiro", c.nome], d.nome + ext, blob);
+  } catch(_){}
+}
+
+/* ===== Leitura do arquivo exportado do WhatsApp (.zip ou .txt) ===== */
+async function unzip(file){
+  const tailStart = Math.max(0, file.size-65557);
+  const tail = new DataView(await file.slice(tailStart).arrayBuffer());
+  let i = tail.byteLength-22; while (i>=0 && tail.getUint32(i,true)!==0x06054b50) i--;
+  if (i<0) throw new Error("zip inválido");
+  const n = tail.getUint16(i+10,true), cdSize = tail.getUint32(i+12,true), cdOff = tail.getUint32(i+16,true);
+  const cd = new DataView(await file.slice(cdOff, cdOff+cdSize).arrayBuffer());
+  const dec = new TextDecoder(), out = []; let p = 0;
+  for (let k=0; k<n && p+46<=cd.byteLength; k++){
+    if (cd.getUint32(p,true)!==0x02014b50) break;
+    const method = cd.getUint16(p+10,true), csize = cd.getUint32(p+20,true), nl = cd.getUint16(p+28,true), el = cd.getUint16(p+30,true), cl = cd.getUint16(p+32,true), lho = cd.getUint32(p+42,true);
+    const name = dec.decode(new Uint8Array(cd.buffer, cd.byteOffset+p+46, nl));
+    p += 46+nl+el+cl;
+    if (name.endsWith("/")) continue;
+    out.push({ name, async blob(){
+      const lh = new DataView(await file.slice(lho, lho+30).arrayBuffer());
+      const start = lho+30+lh.getUint16(26,true)+lh.getUint16(28,true), data = file.slice(start, start+csize);
+      if (method===0) return data;
+      if (method!==8) throw new Error("compressão não suportada");
+      return await new Response(data.stream().pipeThrough(new DecompressionStream("deflate-raw"))).blob();
+    }});
+  }
+  return out;
+}
+function parseChat(txt){
+  const reA = /^(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\s*-\s+(.*)$/;
+  const reI = /^\[(\d{1,2})\/(\d{1,2})\/(\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::\d{2})?\]\s+(.*)$/;
+  const out = [];
+  for (const raw of txt.replace(/\r/g,"").split("\n")){
+    const line = raw.replace(/[‎‏‪-‮﻿]/g,"");
+    const m = line.match(reA) || line.match(reI);
+    if (m){
+      let [,d,mo,y,h,mi,rest] = m; y = +y<100 ? 2000+ +y : +y;
+      const k = rest.indexOf(": ");
+      if (k<=0 || k>60){ out.push(null); continue; } // mensagem do sistema
+      out.push({t:new Date(y,mo-1,d,h,mi).getTime(), a:rest.slice(0,k).trim(), x:rest.slice(k+2)});
+    } else if (out.length && out[out.length-1]) out[out.length-1].x += "\n"+line;
+  }
+  const msgs = out.filter(Boolean);
+  for (const m of msgs){
+    const first = m.x.split("\n")[0];
+    const a = first.match(/^(.+?\.[a-z0-9]{2,5})\s*\((?:arquivo anexado|file attached)\)/i) || m.x.match(/<(?:anexado|attached):\s*([^>]+)>/i);
+    if (a) m.f = a[1].trim();
+    if (/^<(m[íi]dia oculta|arquivo de m[íi]dia oculto|media omitted)>$/i.test(first.trim())) m.oculta = true;
+  }
+  return msgs;
+}
+const contactFromName = n => { const m = (n||"").split("/").pop().match(/(?:Conversa do WhatsApp com|WhatsApp Chat with|WhatsApp Chat -)\s*(.+?)(?:\.(?:zip|txt))?$/i); return m ? m[1].trim() : ""; };
+function ctxOf(msgs, i, upto){
+  const parts = [];
+  for (let j=Math.max(0,i-2); j<=Math.min(msgs.length-1, upto ? i : i+1); j++){
+    let x = msgs[j].x; if (msgs[j].f) x = x.split("\n").slice(1).join(" ");
+    x = x.replace(/<[^>]*>/g,"").trim(); if (x) parts.push(x);
+  }
+  return trunc(parts.join(" · "), 260);
+}
+const captionOf = m => m.x.split("\n").slice(1).join(" ").trim();
+function askImport(info){
+  return new Promise(res=>{
+    const d = $("#dlgImp"), f = $("#frmImp");
+    const matchCor = state.corretores.find(k=>norm(k.nome)===norm(info.titulo));
+    const matchCli = state.contatos.find(c=>norm(c.nome)===norm(info.titulo));
+    const pre = info.existing ? (info.existing.tipo==="parceiro"?"par:":info.existing.tipo==="cliente"?"cli:":"")+(info.existing.ref||"")
+      : matchCor ? "par:"+matchCor.id : matchCli ? "cli:"+matchCli.id : "novo-par";
+    $("#impBody").innerHTML = `
+      ${info.existing?`<p class="banner">Esta conversa já foi importada antes. Vou atualizar com as mensagens novas e manter o que você já organizou.</p>`:""}
+      <p class="hint">${info.nMsgs} mensagens de ${fmtDT(info.de)} a ${fmtDT(info.ate)} · ${info.nAnexos} anexo(s) citados · ${info.nMedia} arquivo(s) de mídia no pacote.</p>
+      ${info.nAnexos && !info.nMedia ? `<p class="banner warn">Esta exportação veio <b>sem mídia</b>. Para trazer as fotos e os PDFs dos documentos, exporte de novo escolhendo “Incluir mídia”.</p>`:""}
+      <div class="grid2">
+        <label class="full">Nome da conversa<input name="titulo" value="${esc(info.titulo)}" required></label>
+        <label>Quem é você nesta conversa?<select name="eu">${info.autores.map(a=>`<option${a===info.eu?" selected":""}>${esc(a)}</option>`).join("")}</select></label>
+        <label>Esta conversa é com:<select name="vinc">
+          <option value="novo-par">+ Novo parceiro (corretor) com este nome</option>
+          <option value="novo-cli">+ Novo cliente com este nome</option>
+          ${state.corretores.length?`<optgroup label="Parceiros">${sortedCors().map(k=>`<option value="par:${k.id}">${esc(k.nome)}</option>`).join("")}</optgroup>`:""}
+          ${state.contatos.length?`<optgroup label="Clientes">${sortedClis().map(c=>`<option value="cli:${c.id}">${esc(c.nome)}</option>`).join("")}</optgroup>`:""}
+          <option value="">Não vincular agora</option></select></label>
+      </div>`;
+    f.vinc.value = [...f.vinc.options].some(o=>o.value===pre) ? pre : "novo-par";
+    d.returnValue = "";
+    d.addEventListener("close", ()=>res(d.returnValue==="ok" ? Object.fromEntries(new FormData(f)) : null), {once:true});
+    d.showModal();
+  });
+}
+async function importOne(f){
+  let txt, media = {}, inner = "";
+  if (/\.zip$/i.test(f.name)){
+    const ents = await unzip(f);
+    const t = ents.find(e=>/\.txt$/i.test(e.name)); if (!t) throw new Error("sem txt");
+    inner = t.name; txt = await (await t.blob()).text();
+    for (const e of ents) if (e!==t) media[e.name.split("/").pop()] = e;
+  } else txt = await f.text();
+  const msgs = parseChat(txt); if (!msgs.length) throw new Error("vazio");
+  const t0 = contactFromName(f.name) || contactFromName(inner);
+  const autores = [...msgs.reduce((m,x)=>m.set(x.a,(m.get(x.a)||0)+1), new Map())].sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+  const eu = autores.includes(state.config.meuNome) ? state.config.meuNome : (autores.find(a=>t0 && norm(a)!==norm(t0)) || autores[1] || autores[0]);
+  const titulo = t0 || autores.find(a=>a!==eu) || f.name.replace(/\.(zip|txt)$/i,"");
+  const existing = state.conversas.find(v=>norm(v.titulo)===norm(titulo));
+  const ans = await askImport({titulo, autores, eu, existing, nMsgs:msgs.length, nAnexos:msgs.filter(m=>m.f||m.oculta).length, nMedia:Object.keys(media).length, de:msgs[0].t, ate:msgs[msgs.length-1].t});
+  if (!ans) return false;
+  state.config.meuNome = ans.eu;
+  const conv = existing || {id:uid(), anexos:{}, pv:[]};
+  conv.titulo = ans.titulo.trim() || titulo;
+  let [tipo, ref] = (ans.vinc||"").split(":");
+  if (tipo==="novo-par"){ const k = {id:uid(), nome:conv.titulo, tel:"", email:"", regiao:"", pix:"", notas:""}; state.corretores.push(k); tipo = "par"; ref = k.id; }
+  if (tipo==="novo-cli"){ const c = {id:uid(), criado:Date.now(), nome:conv.titulo, tel:"", etapa:"Novo contato", area:AREAS[0], origem:"Outro", documentos:[], tags:[]}; state.contatos.push(c); tipo = "cli"; ref = c.id; }
+  conv.tipo = tipo==="par" ? "parceiro" : tipo==="cli" ? "cliente" : ""; conv.ref = ref || "";
+  conv.eu = ans.eu; conv.nMsgs = msgs.length; conv.de = msgs[0].t; conv.ate = msgs[msgs.length-1].t; conv.importadoEm = Date.now();
+  const last = msgs[msgs.length-1];
+  conv.ultima = {t:last.t, autor:last.a, texto: last.f ? "📎 "+last.f : trunc(last.x,300), deles: last.a!==ans.eu};
+  for (let i=0; i<msgs.length; i++){
+    const m = msgs[i]; if (!m.f || conv.anexos[m.f] || !media[m.f] || !MEDIA_KEEP.test(m.f) || /^STK-/i.test(m.f)) continue;
+    const blob = await media[m.f].blob(), fid = uid();
+    await idb.put(fid, new Blob([blob], {type:mimeOf(m.f)}));
+    conv.anexos[m.f] = {fileId:fid, t:m.t, autor:m.a, status:"novo", size:blob.size, ctx:ctxOf(msgs,i), ctxB:ctxOf(msgs,i,true), cap:captionOf(m)};
+  }
+  const lim = Date.now()-45*864e5;
+  for (const m of msgs) if (m.a===ans.eu && m.t>=lim && !m.f && m.x.length>=10 && PROMISE_RE.test(m.x)){
+    const key = m.t+"|"+m.x.slice(0,40); if (conv.pv.includes(key)) continue;
+    conv.pv.push(key); state.promessas.push({id:uid(), texto:trunc(m.x,400), t:m.t, convId:conv.id, feito:false});
+  }
+  await idb.put(conv.id, msgs, "chats");
+  if (!existing) state.conversas.push(conv);
+  return true;
+}
+async function importFiles(files){
+  let n = 0;
+  for (const f of files){
+    try { if (await importOne(f)) n++; }
+    catch(e){ console.error(e); alert(`Não consegui ler “${f.name}”. No WhatsApp, abra a conversa › ⋮ Mais › Exportar conversa, e envie o arquivo .zip.`); }
+  }
+  if (n){ state.config.ultimaLeitura = Date.now(); save(); render(); toast(`${n} conversa(s) importada(s).`); }
+}
+
+/* ===== Contagens ===== */
+function counts(){
+  const t = today();
+  return {
+    resp: state.conversas.filter(paraResponder).length,
+    prom: state.promessas.filter(p=>!p.feito).length,
+    anex: state.conversas.reduce((n,v)=>n+Object.values(v.anexos).filter(a=>a.status==="novo").length, 0),
+    docs: state.contatos.reduce((n,c)=>n+docStats(c).pend, 0),
+    agHoje: state.agenda.filter(e=>!e.feito && e.data===t).length,
+    ret: state.contatos.filter(c=>c.retorno && c.retorno<=t && c.etapa!=="Concluído").length,
+  };
+}
+
+/* ===== Navegação ===== */
+const NAV = [
+  ["Visão geral", [["inicio","🏠","Início"]]],
+  ["WhatsApp", [["responder","💬","Para responder","resp"],["prometi","🤝","O que prometi","prom"],["anexos","📎","Anexos para organizar","anex"],["conversas","🗂️","Conversas importadas"]]],
+  ["Escritório", [["funil","📋","Funil de clientes"],["clientes","👥","Clientes"],["documentos","📁","Documentos","docs"],["agenda","📅","Agenda e retornos","agHoje"]]],
+  ["Parceiros", [["parceiros","🧑‍💼","Parceiros (corretores)"]]],
+  ["Ajustes", [["modelos","✉️","Modelos de mensagem"],["config","⚙️","Configurações e pasta"]]],
+];
+let view = "inicio"; try { view = localStorage.getItem(KEY+"-view") || "inicio"; } catch(_){}
+function go(v){ view = v; try { localStorage.setItem(KEY+"-view", v); } catch(_){} render(); window.scrollTo(0,0); }
+function renderNav(k){
+  $("#brandName").textContent = state.config.escritorio ? "Central "+state.config.escritorio : "Central do Escritório";
+  $("#nav").innerHTML = NAV.map(([g,items])=>`<div class="grp"><h4>${g}</h4>${items.map(([id,ic,l,b])=>
+    `<button type="button" data-go="${id}"${view===id?' aria-current="page"':""}><span aria-hidden="true">${ic}</span><span class="lbl">${l}</span>${b&&k[b]?`<span class="badge">${k[b]}</span>`:""}</button>`).join("")}</div>`).join("");
+}
 
 /* ===== Filtros ===== */
 $("#fArea").insertAdjacentHTML("beforeend", AREAS.map(a=>`<option>${esc(a)}</option>`).join(""));
@@ -284,15 +637,13 @@ $("#fJur").insertAdjacentHTML("beforeend", Object.keys(JURIS).map(a=>`<option>${
 $("#cidades").innerHTML = CITY_LIST.map(c=>`<option value="${esc(c)}">`).join("");
 $("#docSug").innerHTML = DOC_SUG.map(c=>`<option value="${esc(c)}">`).join("");
 ["q","fArea","fJur","fCor"].forEach(id => $("#"+id).addEventListener("input", render));
-const sortedCors = () => state.corretores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
 function corOptions(sel, withAll){
   const v = sel.value;
-  sel.innerHTML = (withAll?`<option value="">Todos os corretores</option>`:`<option value="">— Sem corretor —</option>`)
+  sel.innerHTML = (withAll?`<option value="">Todos os parceiros</option>`:`<option value="">— Sem parceiro —</option>`)
     + sortedCors().map(k=>`<option value="${k.id}">${esc(k.nome)}</option>`).join("")
-    + (withAll?`<option value="__none">Sem corretor</option>`:"");
+    + (withAll?`<option value="__none">Sem parceiro</option>`:"");
   sel.value = [...sel.options].some(o=>o.value===v) ? v : "";
 }
-
 function filtered(){
   const q = norm($("#q").value), a = $("#fArea").value, j = $("#fJur").value, k = $("#fCor").value;
   return state.contatos.filter(c => {
@@ -306,114 +657,262 @@ function filtered(){
   });
 }
 
-/* ===== Render ===== */
-function stats(){
-  const all = state.contatos, t = today();
-  const s = [
-    ["Clientes", all.length],
-    ["Corretores", state.corretores.length],
-    ["Em andamento", all.filter(c=>c.etapa!=="Concluído").length],
-    ["Docs pendentes", all.reduce((n,c)=>n+docStats(c).pend,0)],
-    ["Retornos hoje", all.filter(c=>c.retorno===t).length],
-    ["Retornos atrasados", all.filter(c=>c.retorno && c.retorno<t && c.etapa!=="Concluído").length],
-  ];
-  $("#stats").innerHTML = s.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
-}
+/* ===== Telas ===== */
 const progress = c => { const s = docStats(c); return s.total ? `<span class="bar"><i style="width:${Math.round(100*s.ok/s.total)}%"></i></span>${s.ok}/${s.total} docs` : "Sem documentos cadastrados"; };
+const cliActions = c => `<div class="row-actions">
+  <button type="button" data-act="msg" data-id="${c.id}">💬 Mensagem</button>
+  <button type="button" data-act="docs" data-id="${c.id}">📁 Documentos</button>
+  ${c.tel?`<button type="button" data-act="wa" data-id="${c.id}">Abrir conversa</button>`:""}
+  <button type="button" data-act="edit" data-id="${c.id}">Editar</button></div>`;
 function cardHTML(c){
-  const jur = jurOf(c.cidade), dc = dueClass(c.retorno), k = corOf(c);
+  const jur = jurOf(c.cidade), k = corOf(c);
   return `<div class="card" draggable="true" data-id="${c.id}">
     <div class="name">${esc(c.nome)}</div>
     <div class="meta">${esc(fmtTel(c.tel))}${c.cidade?" · "+esc(c.cidade):""}</div>
-    ${k?`<div class="meta">👤 Corretor: ${esc(k.nome)}</div>`:""}
+    ${k?`<div class="meta">🧑‍💼 ${esc(k.nome)}</div>`:""}
     ${c.area?`<div class="meta">${esc(c.area)}</div>`:""}
     ${jur?`<div class="meta">⚖ JF: ${esc(jurShort(jur))}</div>`:""}
     <div class="meta">📁 ${progress(c)}</div>
-    ${c.retorno?`<div class="meta ${dc}">↻ Retorno: ${fmtDate(c.retorno)}</div>`:""}
+    ${c.retorno?`<div class="meta ${dueClass(c.retorno)}">↻ Retorno: ${fmtDate(c.retorno)}</div>`:""}
     <div>${(c.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
-    ${actions(c)}</div>`;
+    ${cliActions(c)}</div>`;
 }
-const actions = c => `<div class="row-actions">
-  <button type="button" data-act="msg" data-id="${c.id}">💬 Mensagem</button>
-  <button type="button" data-act="docs" data-id="${c.id}">📁 Documentos</button>
-  <button type="button" data-act="wa" data-id="${c.id}">Abrir conversa</button>
-  <button type="button" data-act="edit" data-id="${c.id}">Editar</button></div>`;
-
-function render(){
-  corOptions($("#fCor"), true);
-  stats();
-  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
-  $("#filters").hidden = $("#stats").hidden = tab==="templates";
-  const v = $("#view"), list = filtered();
-  if (tab==="board"){
-    v.innerHTML = `<div class="board">${ETAPAS.map(e=>{
+const cardI = (goTo, ic, eb, big, sub) => `<button type="button" class="card-i" data-go="${goTo}"><span class="ic" aria-hidden="true">${ic}</span><div class="eyebrow" style="margin-top:6px">${eb}</div><b>${big}</b><span class="hint">${sub}</span></button>`;
+let triItems = [];
+const VIEWS = {
+  inicio(k){
+    const hr = new Date().getHours(), sauda = hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite";
+    const itens = [["responder","Responder",k.resp],["prometi","Prometi",k.prom],["anexos","Anexos",k.anex],["agenda","Agenda hoje",k.agHoje],["agenda","Retornos",k.ret],["documentos","Docs pendentes",k.docs]];
+    const emdia = itens.filter(i=>!i[2]).length, next = itens.find(i=>i[2]);
+    const leitura = state.config.ultimaLeitura ? `Última leitura do WhatsApp: ${fmtDT(state.config.ultimaLeitura)} (${ago(state.config.ultimaLeitura)})` : "Nenhuma conversa importada ainda";
+    const cors = sortedCors();
+    return `${FS.dir && !FS.ok ? `<div class="banner warn">A pasta de sincronização “${esc(FS.dir.name)}” precisa ser reconectada. <button type="button" data-act="fs-regrant">Reconectar pasta</button></div>`:""}
+      <div class="date">${new Date().toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"})}</div>
+      <h1 class="hello">${sauda}${state.config.nome?", "+esc(state.config.nome):""}.</h1>
+      <div class="muted">Acompanhe o que precisa de você hoje.</div>
+      <section class="day"><div class="day-h"><div><div class="eyebrow">Seu dia · ${emdia} de ${itens.length} em dia</div><b>${emdia===itens.length?"Tudo em dia! 🎉":"Falta pouco para zerar o dia"}</b></div>
+        ${next?`<button type="button" class="primary" data-go="${next[0]}">Próximo: ${next[1]} →</button>`:""}</div>
+        <div class="chips">${itens.map(i=>`<button type="button" class="daychip${i[2]?"":" ok"}" data-go="${i[0]}">${i[2]?`<span class="n">${i[2]}</span>`:"✓"} ${i[1]}</button>`).join("")}</div></section>
+      <section class="hero"><div><div class="eyebrow">Sua central</div><h2>${esc($("#brandName").textContent)}</h2><div class="live">● ${leitura}</div>
+        <div class="row-actions"><button type="button" class="light" data-go="responder">Ver o que responder</button><button type="button" class="ghost" data-go="agenda">Abrir agenda</button><button type="button" class="ghost" data-act="import">📥 Importar conversa</button></div></div>
+        <div class="hero-r"><div><b>${k.resp}</b><span>Para responder</span></div><div><b>${k.agHoje}</b><span>Compromissos hoje</span></div><div><b>${k.prom}</b><span>Promessas abertas</span></div></div></section>
+      ${k.docs?`<button type="button" class="banner" data-go="documentos">📁 <b>${k.docs}</b> documento(s) pendente(s) com clientes e parceiros. Toque para ver por parceiro.</button>`:""}
+      <div class="cards">
+        ${cardI("responder","💬","Para responder",`${k.resp} conversa(s)`,"Esperando sua resposta")}
+        ${cardI("prometi","🤝","O que prometi",`${k.prom} promessa(s)`,"O que ficou de entregar")}
+        ${cardI("anexos","📎","Anexos do WhatsApp",`${k.anex} para organizar`,"Fotos e PDFs recebidos")}
+        ${cardI("agenda","📅","Agenda",`${k.agHoje} compromisso(s) hoje`,"Perícias, audiências, prazos")}
+        ${cardI("agenda","↻","Retornos",`${k.ret} para hoje/atrasados`,"Clientes para dar retorno")}
+        ${cardI("funil","👥","Clientes",`${state.contatos.filter(c=>c.etapa!=="Concluído").length} em andamento`,`${state.contatos.length} no total`)}
+      </div>
+      <h3 class="sec">Parceiros</h3>
+      <div class="panel">${cors.length ? cors.map(c=>{ const cls = state.contatos.filter(x=>x.corretorId===c.id), pend = cls.reduce((n,x)=>n+docStats(x).pend,0);
+        return `<div class="item"><div class="item-main"><b>${esc(c.nome)}</b><div class="hint">${cls.length} cliente(s) · <span class="${pend?"due":""}">${pend} doc(s) pendente(s)</span></div></div>
+          <div class="row-actions"><button type="button" data-cor-docs="${c.id}">📁 Documentos</button>${pend&&c.tel?`<button type="button" class="wa" data-cor-cobrar="${c.id}">Cobrar pendências</button>`:""}</div></div>`; }).join("")
+        : `<p class="empty">Nenhum parceiro ainda. Importe a conversa de um parceiro ou cadastre em “Parceiros”.</p>`}</div>`;
+  },
+  responder(){
+    const list = state.conversas.filter(paraResponder).sort((a,b)=>a.ultima.t-b.ultima.t);
+    return `<div class="vh"><h2>Para responder</h2><button type="button" class="primary" data-act="import">📥 Importar conversa</button></div>
+      <p class="hint">Conversas em que a última mensagem é do cliente ou do parceiro. Para atualizar, importe a conversa de novo.</p>
+      <div class="panel">${list.length ? list.map(v=>{ const r = convRef(v);
+        return `<div class="item"><div class="item-main"><b>${esc(v.titulo)}</b> <span class="tag">${convLabel(v)}</span>
+          <div>${esc(trunc(v.ultima.texto,180))}</div><div class="hint">${esc(v.ultima.autor)} · ${fmtDT(v.ultima.t)} · <span class="${Date.now()-v.ultima.t>864e5?"late":""}">${ago(v.ultima.t)}</span></div></div>
+          <div class="row-actions"><button type="button" data-conv-open="${v.id}">Ver conversa</button>${r&&r.tel?`<button type="button" class="wa" data-conv-wa="${v.id}">Abrir no WhatsApp</button>`:""}<button type="button" data-conv-done="${v.id}">✓ Respondida</button></div></div>`; }).join("")
+        : `<p class="empty">${state.conversas.length?"Nada esperando resposta. 🎉":"Nenhuma conversa importada ainda. Veja em “Conversas importadas” como trazer do WhatsApp Business."}</p>`}</div>`;
+  },
+  prometi(){
+    const abertas = state.promessas.filter(p=>!p.feito).sort((a,b)=>a.t-b.t), feitas = state.promessas.filter(p=>p.feito).length;
+    return `<div class="vh"><h2>O que prometi</h2></div>
+      <p class="hint">Frases suas nas conversas que parecem compromisso (“vou verificar”, “amanhã te mando”…), dos últimos 45 dias. Você também pode anotar à mão.</p>
+      <div class="doc-add"><input id="promNew" placeholder="Anotar algo que prometi (ex.: enviar cálculo para a Vera)"><button type="button" class="primary" id="promAdd">+ Anotar</button></div>
+      <div class="panel">${abertas.length ? abertas.map(p=>{ const v = state.conversas.find(x=>x.id===p.convId);
+        return `<div class="item"><div class="item-main">${esc(p.texto)}<div class="hint">${v?esc(v.titulo)+" · ":""}${fmtDT(p.t)} · <span class="${Date.now()-p.t>3*864e5?"late":""}">${ago(p.t)}</span></div></div>
+          <div class="row-actions">${v?`<button type="button" data-conv-open="${v.id}">Ver conversa</button>`:""}<button type="button" class="primary" data-prom-done="${p.id}">✓ Feito</button><button type="button" data-prom-del="${p.id}">Não é promessa</button></div></div>`; }).join("")
+        : `<p class="empty">Nenhuma promessa em aberto. 🎉</p>`}</div>
+      ${feitas?`<p class="hint">${feitas} promessa(s) já cumprida(s). <button type="button" data-act="prom-clean">Limpar cumpridas</button></p>`:""}`;
+  },
+  anexos(){
+    triItems = [];
+    for (const v of state.conversas) for (const [nome,a] of Object.entries(v.anexos)) if (a.status==="novo") triItems.push({v,nome,a});
+    triItems.sort((x,y)=>x.a.t-y.a.t);
+    const byConv = new Map(); triItems.forEach((it,i)=>{ if (!byConv.has(it.v.id)) byConv.set(it.v.id, []); byConv.get(it.v.id).push(i); });
+    let shown = 0, lastSug = {};
+    const groups = [...byConv].map(([vid, idxs])=>{ const v = triItems[idxs[0]].v;
+      const rows = idxs.slice(0, Math.max(0, 40-shown)).map(i=>{ shown++; const {nome,a} = triItems[i];
+        let sug = suggestCli(v, a.ctxB ?? a.ctx); if (!sug && lastSug.v===v && a.t-lastSug.t<=15*60000) sug = lastSug.id; if (sug) lastSug = {v, t:a.t, id:sug}; const guess = guessDoc(a.cap) || guessDoc(a.ctxB ?? a.ctx);
+        return `<div class="tri" data-tri="${i}"><div class="tri-prev">${isImg(nome)?`<img data-thumb="${a.fileId}" alt="Prévia de ${esc(nome)}">`:esc(extOf(nome).toUpperCase())}</div>
+          <div class="tri-main"><div><b>${esc(nome)}</b> <span class="hint">${fmtDT(a.t)} · ${esc(a.autor)} · ${fmtSize(a.size)}</span></div>
+          ${a.ctx?`<div class="ctx">“${esc(a.ctx)}”</div>`:""}
+          <div class="tri-form"><select data-tri-cli aria-label="Cliente">${cliSelect(v, sug)}</select>
+            <input data-tri-doc list="docSug" value="${esc(guess)}" placeholder="Tipo de documento" aria-label="Tipo de documento">
+            <button type="button" class="primary" data-tri-save="${i}">Salvar no cliente</button><button type="button" data-tri-view="${i}">Abrir</button><button type="button" data-tri-ign="${i}">Ignorar</button></div></div></div>`; }).join("");
+      return `<div class="group"><div class="group-h"><h3>${esc(v.titulo)} <span class="tag">${convLabel(v)}</span></h3><span class="hint">${idxs.length} anexo(s)</span>
+        <button type="button" data-tri-ignall="${vid}">Ignorar todos desta conversa</button></div>${rows}</div>`; }).join("");
+    return `<div class="vh"><h2>Anexos para organizar</h2><button type="button" class="primary" data-act="import">📥 Importar conversa</button></div>
+      <p class="hint">Fotos e PDFs que chegaram nas conversas. Escolha o cliente e o tipo de documento, e ele vai para a pasta do cliente${FS.ok?" (e para a pasta do OneDrive)":""}. A frase entre aspas é o que foi conversado perto do anexo.</p>
+      ${triItems.length ? groups + (triItems.length>40?`<p class="hint">Mostrando 40 de ${triItems.length}. Organize estes para ver os próximos.</p>`:"") : `<div class="panel"><p class="empty">Nenhum anexo esperando organização.</p></div>`}`;
+  },
+  conversas(){
+    const list = state.conversas.slice().sort((a,b)=>(b.ultima?.t||0)-(a.ultima?.t||0));
+    return `<div class="vh"><h2>Conversas importadas</h2><button type="button" class="primary" data-act="import">📥 Importar conversa</button></div>
+      <div class="panel"><b>Como trazer as conversas do WhatsApp Business (sem nuvem de terceiros)</b>
+        <ol class="steps"><li>No celular, abra a conversa (ex.: Maria da Pesca) › <b>⋮ Mais › Exportar conversa › Incluir mídia</b>.</li>
+        <li>Escolha <b>OneDrive</b> e salve na pasta <b>Importar WhatsApp</b> (dentro da pasta que você conectou em Configurações).</li>
+        <li>No notebook, a central lê a pasta sozinha ao abrir. Ou clique em “Verificar pasta agora”. Sem pasta conectada, use “📥 Importar conversa” e escolha o arquivo .zip.</li>
+        <li>Quando a conversa tiver mensagens novas, exporte de novo. A central só acrescenta o que é novo.</li></ol>
+        <div class="row-actions" style="margin-top:8px">${FS.ok?`<button type="button" data-act="fs-scan">🔄 Verificar pasta agora</button>`:`<button type="button" data-go="config">Conectar pasta do OneDrive</button>`}</div></div>
+      <div class="panel">${list.length ? list.map(v=>{ const an = Object.values(v.anexos), novos = an.filter(a=>a.status==="novo").length;
+        return `<div class="item"><div class="item-main"><b>${esc(v.titulo)}</b> <span class="tag">${convLabel(v)}${convRef(v)?": "+esc(convRef(v).nome):""}</span>
+          <div class="hint">${v.nMsgs} mensagens · ${an.length} anexo(s)${novos?`, <span class="due">${novos} para organizar</span>`:""} · importada ${ago(v.importadoEm)}</div></div>
+          <div class="row-actions"><button type="button" data-conv-open="${v.id}">Ver conversa</button>
+          <select data-conv-link="${v.id}" aria-label="Vincular conversa" style="width:auto">${linkOptions(v)}</select>
+          <button type="button" class="danger" data-conv-del="${v.id}">Excluir</button></div></div>`; }).join("")
+        : `<p class="empty">Nenhuma conversa importada ainda.</p>`}</div>`;
+  },
+  funil(){
+    const list = filtered();
+    bindDnDNext = true;
+    return `<div class="vh"><h2>Funil de clientes</h2></div><div class="board">${ETAPAS.map(e=>{
       const items = list.filter(c=>c.etapa===e);
       return `<div class="col" data-etapa="${esc(e)}"><h3>${esc(e)} (${items.length})</h3>${items.map(cardHTML).join("")}</div>`;
-    }).join("")}</div>${state.contatos.length?"":`<p class="empty">Nenhum cliente ainda. Clique em “+ Novo cliente”.</p>`}`;
-    bindDnD();
-  } else if (tab==="list" || tab==="today"){
-    let rows = list;
-    if (tab==="today") rows = list.filter(c=>c.retorno && c.retorno<=today() && c.etapa!=="Concluído").sort((a,b)=>a.retorno.localeCompare(b.retorno));
-    else rows = rows.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
-    v.innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Corretor</th><th>Município / JF</th><th>Etapa</th><th>Documentos</th><th>Retorno</th><th></th></tr></thead><tbody>${
+    }).join("")}</div>${state.contatos.length?`<p class="hint">Arraste o cartão para mudar a etapa.</p>`:`<p class="empty">Nenhum cliente ainda. Clique em “+ Novo cliente”.</p>`}`;
+  },
+  clientes(){
+    const rows = filtered().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    return `<div class="vh"><h2>Clientes</h2><button type="button" data-act="csv">Exportar planilha (CSV)</button></div>` + (rows.length ? `<div class="panel table-wrap"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Parceiro</th><th>Município / JF</th><th>Etapa</th><th>Documentos</th><th>Retorno</th><th></th></tr></thead><tbody>${
       rows.map(c=>`<tr><td><b>${esc(c.nome)}</b><div class="hint">${esc(c.area||"")}${c.processo?"<br>"+esc(c.processo):""}</div></td><td>${esc(fmtTel(c.tel))}</td>
-      <td>${esc(corOf(c)?.nome||"—")}</td>
-      <td>${esc(c.cidade||"—")}<div class="hint">${esc(jurOf(c.cidade)||"")}</div></td><td>${esc(c.etapa)}</td>
-      <td style="white-space:nowrap">${progress(c)}</td>
-      <td class="${dueClass(c.retorno)}">${fmtDate(c.retorno)}</td><td>${actions(c)}</td></tr>`).join("")}</tbody></table></div>`
-      : `<p class="empty">${tab==="today"?"Nenhum retorno pendente para hoje. 🎉":"Nenhum cliente encontrado."}</p>`;
-  } else if (tab==="docs"){
-    const groups = [...sortedCors().map(k=>({k, nome:k.nome})), {k:null, nome:"Sem corretor"}];
+      <td>${esc(corOf(c)?.nome||"—")}</td><td>${esc(c.cidade||"—")}<div class="hint">${esc(jurOf(c.cidade)||"")}</div></td><td>${esc(c.etapa)}</td>
+      <td style="white-space:nowrap">${progress(c)}</td><td class="${dueClass(c.retorno)}">${fmtDate(c.retorno)}</td><td>${cliActions(c)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="panel"><p class="empty">Nenhum cliente encontrado.</p></div>`);
+  },
+  documentos(){
+    const list = filtered();
+    const groups = [...sortedCors().map(k=>({k, nome:k.nome})), {k:null, nome:"Sem parceiro"}];
     const html = groups.map(g=>{
       const cls = list.filter(c=>(corOf(c)?.id||null)===(g.k?.id||null)).sort((a,b)=>docStats(b).pend-docStats(a).pend || a.nome.localeCompare(b.nome,"pt-BR"));
       if (!cls.length) return "";
       const pend = cls.reduce((n,c)=>n+docStats(c).pend,0);
-      return `<div class="group"><div class="group-h"><h3>${g.k?"👤 "+esc(g.nome):esc(g.nome)}</h3>
+      return `<div class="group"><div class="group-h"><h3>${g.k?"🧑‍💼 "+esc(g.nome):esc(g.nome)}</h3>
         <span class="hint">${cls.length} cliente(s) · ${pend} documento(s) pendente(s)</span>
-        ${g.k && pend ? `<button type="button" data-cor-cobrar="${g.k.id}">💬 Cobrar pendências do corretor</button>`:""}</div>
+        ${g.k && pend && g.k.tel ? `<button type="button" class="wa" data-cor-cobrar="${g.k.id}">Cobrar pendências do parceiro</button>`:""}</div>
         ${cls.map(c=>{ const p = pendDocs(c); return `<div class="cli"><div class="cli-name"><b>${esc(c.nome)}</b> <span class="hint">${esc(c.etapa)}</span>
-          <div class="hint">${progress(c)}</div>
-          <div>${p.map(n=>`<span class="chip pend">${esc(n)}</span>`).join("")}</div></div>
+          <div class="hint">${progress(c)}</div><div>${p.map(n=>`<span class="chip pend">${esc(n)}</span>`).join("")}</div></div>
           <div class="row-actions"><button type="button" data-act="docs" data-id="${c.id}">📁 Abrir documentos</button>
-          ${p.length?`<button type="button" data-act="askcli" data-id="${c.id}">💬 Pedir ao cliente</button>`:""}</div></div>`; }).join("")}</div>`;
+          ${p.length&&c.tel?`<button type="button" data-act="askcli" data-id="${c.id}">💬 Pedir ao cliente</button>`:""}</div></div>`; }).join("")}</div>`;
     }).join("");
-    v.innerHTML = html || `<p class="empty">Nenhum cliente encontrado.</p>`;
-  } else if (tab==="corretores"){
+    return `<div class="vh"><h2>Documentos por parceiro e cliente</h2></div>${html || `<div class="panel"><p class="empty">Nenhum cliente encontrado.</p></div>`}`;
+  },
+  agenda(){
+    const t = today();
+    const ev = state.agenda.filter(e=>!e.feito).sort((a,b)=>(a.data+(a.hora||"")).localeCompare(b.data+(b.hora||"")));
+    const ret = state.contatos.filter(c=>c.retorno && c.etapa!=="Concluído").sort((a,b)=>a.retorno.localeCompare(b.retorno));
+    return `<div class="vh"><h2>Agenda e retornos</h2><button type="button" class="primary" data-act="ev-new">+ Novo compromisso</button></div>
+      <h3 class="sec">Compromissos</h3><div class="panel">${ev.length ? ev.map(e=>{ const c = cliById(e.clienteId);
+        return `<div class="item"><div class="item-main"><b class="${e.data<t?"late":e.data===t?"due":""}">${fmtDate(e.data)}${e.hora?" às "+esc(e.hora):""}${e.data===t?" · hoje":e.data<t?" · atrasado":""}</b>
+          <div><span class="tag">${esc(e.tipo)}</span> ${c?esc(c.nome):""}${e.local?` · ${esc(e.local)}`:""}</div>${e.notas?`<div class="hint">${esc(e.notas)}</div>`:""}</div>
+          <div class="row-actions">${c&&c.tel?`<button type="button" class="wa" data-ev-lembrar="${e.id}">Lembrar cliente</button>`:""}<button type="button" data-ev-edit="${e.id}">Editar</button><button type="button" class="primary" data-ev-done="${e.id}">✓ Concluído</button></div></div>`; }).join("")
+        : `<p class="empty">Nenhum compromisso. Cadastre perícias, audiências e prazos aqui.</p>`}</div>
+      <h3 class="sec">Retornos de clientes</h3><div class="panel">${ret.length ? ret.map(c=>`<div class="item"><div class="item-main"><b class="${dueClass(c.retorno)}">${fmtDate(c.retorno)}</b> · ${esc(c.nome)}<div class="hint">${esc(c.etapa)}${corOf(c)?" · "+esc(corOf(c).nome):""}</div></div>${cliActions(c)}</div>`).join("")
+        : `<p class="empty">Nenhum retorno marcado. Defina o “Próximo retorno” no cadastro do cliente.</p>`}</div>`;
+  },
+  parceiros(){
     const q = norm($("#q").value);
     const cors = sortedCors().filter(k=>!q || norm([k.nome,k.tel,k.email,k.regiao].join(" ")).includes(q));
-    v.innerHTML = `<div class="row-actions" style="margin:0 0 10px"><button type="button" class="primary" id="corNew">+ Novo corretor</button></div>` +
-      (cors.length ? `<div class="table-wrap"><table><thead><tr><th>Corretor</th><th>WhatsApp</th><th>Região</th><th>Clientes</th><th>Docs pendentes</th><th></th></tr></thead><tbody>${
-        cors.map(k=>{ const cls = state.contatos.filter(c=>c.corretorId===k.id); const pend = cls.reduce((n,c)=>n+docStats(c).pend,0);
-          return `<tr><td><b>${esc(k.nome)}</b>${k.email?`<div class="hint">${esc(k.email)}</div>`:""}</td><td>${esc(fmtTel(k.tel))}</td><td>${esc(k.regiao||"")}</td>
+    return `<div class="vh"><h2>Parceiros (corretores)</h2><button type="button" class="primary" data-act="cor-new">+ Novo parceiro</button></div>` +
+      (cors.length ? `<div class="panel table-wrap"><table><thead><tr><th>Parceiro</th><th>WhatsApp</th><th>Região</th><th>Clientes</th><th>Docs pendentes</th><th></th></tr></thead><tbody>${
+        cors.map(k=>{ const cls = state.contatos.filter(c=>c.corretorId===k.id), pend = cls.reduce((n,c)=>n+docStats(c).pend,0);
+          return `<tr><td><b>${esc(k.nome)}</b>${k.email?`<div class="hint">${esc(k.email)}</div>`:""}${!k.tel?`<div class="hint due">Cadastre o WhatsApp para poder cobrar</div>`:""}</td><td>${esc(fmtTel(k.tel))}</td><td>${esc(k.regiao||"")}</td>
           <td>${cls.length} (${cls.filter(c=>c.etapa!=="Concluído").length} em andamento)</td><td class="${pend?"due":""}">${pend}</td>
-          <td><div class="row-actions">
-            <button type="button" data-cor-docs="${k.id}">📁 Ver documentos</button>
+          <td><div class="row-actions"><button type="button" data-cor-docs="${k.id}">📁 Documentos</button>
             ${k.tel?`<button type="button" data-cor-wa="${k.id}">Abrir conversa</button>`:""}
-            ${pend&&k.tel?`<button type="button" data-cor-cobrar="${k.id}">💬 Cobrar pendências</button>`:""}
+            ${pend&&k.tel?`<button type="button" class="wa" data-cor-cobrar="${k.id}">Cobrar pendências</button>`:""}
             <button type="button" data-cor-edit="${k.id}">Editar</button></div></td></tr>`; }).join("")}</tbody></table></div>`
-        : `<p class="empty">Nenhum corretor cadastrado ainda.</p>`);
-  } else {
-    v.innerHTML = `<p class="hint">Variáveis disponíveis: {nome} {primeiro_nome} {cidade} {vara} {area} {processo} {docs} {retorno} {etapa} {corretor}</p>
+        : `<div class="panel"><p class="empty">Nenhum parceiro cadastrado ainda.</p></div>`);
+  },
+  modelos(){
+    return `<div class="vh"><h2>Modelos de mensagem</h2></div><p class="hint">Variáveis: {nome} {primeiro_nome} {cidade} {vara} {area} {processo} {docs} {retorno} {etapa} {corretor}</p>
       ${state.modelos.map((m,i)=>`<div class="tpl"><input data-tpl-name="${i}" value="${esc(m.nome)}" aria-label="Nome do modelo">
       <textarea data-tpl-text="${i}" aria-label="Texto do modelo" style="margin-top:6px">${esc(m.texto)}</textarea>
-      <div class="row-actions"><button type="button" class="danger" data-tpl-del="${i}">Remover</button></div></div>`).join("")}
-      <div class="row-actions"><button type="button" class="primary" id="tplAdd">+ Novo modelo</button><button type="button" id="tplReset">Restaurar modelos padrão</button></div>`;
+      <div class="row-actions" style="margin-top:6px"><button type="button" class="danger" data-tpl-del="${i}">Remover</button></div></div>`).join("")}
+      <div class="row-actions"><button type="button" class="primary" data-act="tpl-add">+ Novo modelo</button><button type="button" data-act="tpl-reset">Restaurar modelos padrão</button></div>`;
+  },
+  config(){
+    const c = state.config;
+    const pasta = !FS.supported ? `<p class="banner warn">Este navegador não permite conectar uma pasta. No notebook, abra a central no <b>Google Chrome</b> ou no <b>Microsoft Edge</b>.</p>`
+      : FS.ok ? `<p>✅ Conectada à pasta <b>${esc(FS.dir.name)}</b>. Os dados e os documentos são salvos nela automaticamente.</p>
+          <div class="row-actions"><button type="button" data-act="fs-scan">🔄 Verificar conversas novas</button><button type="button" data-act="fs-docs">Copiar todos os documentos para a pasta</button><button type="button" data-act="fs-connect">Trocar pasta</button><button type="button" class="danger" data-act="fs-forget">Desconectar</button></div>`
+      : FS.dir ? `<p class="banner warn">A pasta <b>${esc(FS.dir.name)}</b> precisa de permissão de novo (o navegador pede a cada vez que a central é aberta).</p><div class="row-actions"><button type="button" class="primary" data-act="fs-regrant">Reconectar pasta</button><button type="button" data-act="fs-connect">Escolher outra pasta</button></div>`
+      : `<p>Nenhuma pasta conectada. Os dados ficam só neste navegador.</p><div class="row-actions"><button type="button" class="primary" data-act="fs-connect">Conectar pasta (ex.: OneDrive › Escritório)</button></div>`;
+    return `<div class="vh"><h2>Configurações</h2></div>
+      <div class="panel"><b>Seus dados</b><div class="grid2" style="margin-top:8px">
+        <label>Seu nome (para a saudação)<input data-cfg="nome" value="${esc(c.nome||"")}" placeholder="Ex.: Dra. Masieli"></label>
+        <label>Nome da central / escritório<input data-cfg="escritorio" value="${esc(c.escritorio||"")}" placeholder="Ex.: Brandão Advocacia"></label>
+        <label>Seu nome como aparece no WhatsApp<input data-cfg="meuNome" value="${esc(c.meuNome||"")}"></label></div></div>
+      <div class="panel"><b>Pasta de sincronização (OneDrive)</b>
+        <p class="hint">Escolha uma pasta dentro do OneDrive no notebook. A central guarda nela:</p>
+        <ul class="hint"><li><b>central-dados.json</b>: todos os cadastros. Abra a central em outro computador, conecte a mesma pasta e os dados aparecem.</li>
+          <li><b>Documentos › Parceiro › Cliente</b>: os PDFs e fotos de cada cliente, com o nome do documento.</li>
+          <li><b>Importar WhatsApp</b>: onde você salva as conversas exportadas pelo celular.</li></ul>${pasta}</div>
+      <div class="panel"><b>Backup manual</b><p class="hint">Útil para levar os dados para o celular ou guardar uma cópia. O backup inclui os arquivos.</p>
+        <div class="row-actions"><button type="button" data-act="backup">⬇ Baixar backup</button><button type="button" data-act="restore">⬆ Restaurar backup</button><button type="button" data-act="csv">Exportar planilha (CSV)</button></div></div>`;
+  },
+};
+const linkOptions = v => `<option value="">Não vinculada</option>`
+  + `<optgroup label="Parceiros">${sortedCors().map(k=>`<option value="par:${k.id}"${v.tipo==="parceiro"&&v.ref===k.id?" selected":""}>${esc(k.nome)}</option>`).join("")}</optgroup>`
+  + `<optgroup label="Clientes">${sortedClis().map(c=>`<option value="cli:${c.id}"${v.tipo==="cliente"&&v.ref===c.id?" selected":""}>${esc(c.nome)}</option>`).join("")}</optgroup>`;
+function suggestCli(v, ctx){
+  if (v.tipo==="cliente" && cliById(v.ref)) return v.ref;
+  const n = norm(ctx); if (!n) return "";
+  let best = "", score = 0;
+  for (const c of state.contatos){
+    const parts = norm(c.nome).split(" ").filter(p=>p.length>2), mine = v.tipo==="parceiro" && c.corretorId===v.ref;
+    let s = n.includes(norm(c.nome)) ? 4 : parts.length>1 && n.includes(parts[0]+" "+parts[1]) ? 3 : parts[0] && parts[0].length>3 && new RegExp("\\b"+parts[0]+"\\b").test(n) ? (mine?2:1) : 0;
+    if (s && mine) s += .5;
+    if (s>score){ score = s; best = c.id; }
   }
+  return best;
+}
+const guessDoc = ctx => (DOC_GUESS.find(([re])=>re.test(ctx||""))||[])[1] || "";
+function cliSelect(v, sel){
+  const mine = v.tipo==="parceiro" ? sortedClis().filter(c=>c.corretorId===v.ref) : [];
+  const others = sortedClis().filter(c=>!mine.includes(c));
+  const opt = c => `<option value="${c.id}"${c.id===sel?" selected":""}>${esc(c.nome)}</option>`;
+  return `<option value="">Escolha o cliente…</option><option value="__new">+ Novo cliente…</option>`
+    + (mine.length?`<optgroup label="Clientes de ${esc(convRef(v)?.nome||"")}">${mine.map(opt).join("")}</optgroup>`:"")
+    + (others.length?`<optgroup label="${mine.length?"Outros clientes":"Clientes"}">${others.map(opt).join("")}</optgroup>`:"");
 }
 
-/* ===== Arrastar entre etapas ===== */
+let thumbURLs = [], bindDnDNext = false;
+function render(){
+  const k = counts();
+  renderNav(k);
+  const showF = ["funil","clientes","documentos","parceiros"].includes(view);
+  $("#filters").hidden = !showF;
+  for (const id of ["fCor","fArea","fJur"]) $("#"+id).hidden = view==="parceiros";
+  if (showF) corOptions($("#fCor"), true);
+  thumbURLs.forEach(u=>URL.revokeObjectURL(u)); thumbURLs = [];
+  bindDnDNext = false;
+  $("#view").innerHTML = (VIEWS[view] || VIEWS.inicio)(k);
+  if (bindDnDNext) bindDnD();
+  document.querySelectorAll("img[data-thumb]").forEach(async img=>{
+    try { const b = await idb.get(img.dataset.thumb); if (b){ const u = URL.createObjectURL(b); thumbURLs.push(u); img.src = u; } } catch(_){}
+  });
+}
+
+/* ===== Funil: arrastar entre etapas ===== */
 function bindDnD(){
   document.querySelectorAll(".card").forEach(el=>el.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",el.dataset.id)));
   document.querySelectorAll(".col").forEach(col=>{
     col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("over");});
     col.addEventListener("dragleave",()=>col.classList.remove("over"));
-    col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("over");
-      const c = state.contatos.find(x=>x.id===e.dataTransfer.getData("text/plain"));
-      if (c){ c.etapa = col.dataset.etapa; c.atualizado = Date.now(); save(); render(); }});
+    col.addEventListener("drop",e=>{ e.preventDefault(); col.classList.remove("over");
+      const c = cliById(e.dataTransfer.getData("text/plain"));
+      if (c){ e.stopPropagation(); c.etapa = col.dataset.etapa; c.atualizado = Date.now(); save(); render(); }});
   });
 }
 
-/* ===== Formulário de cliente ===== */
+/* ===== Cadastro de cliente ===== */
 const frm = $("#frm"), dlg = $("#dlg"); let editing = null;
 frm.area.innerHTML = AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
 frm.etapa.innerHTML = ETAPAS.map(a=>`<option>${esc(a)}</option>`).join("");
@@ -425,11 +924,8 @@ function updJur(){
 frm.cidade.addEventListener("input", updJur);
 function openForm(c){
   editing = c||null; frm.reset(); corOptions(frm.corretorId, false);
-  $("#dlgTitle").textContent = c?"Editar cliente":"Novo cliente";
-  $("#btnDel").hidden = !c;
-  if (c) for (const k of ["nome","tel","cpf","cidade","area","etapa","retorno","processo","origem","notas"]) frm[k].value = c[k]||"";
-  if (c) { frm.tags.value = (c.tags||[]).join(", "); frm.corretorId.value = corOf(c)?.id || ""; }
-  else if (state.corretores.length===1) frm.corretorId.value = state.corretores[0].id;
+  $("#dlgTitle").textContent = c?"Editar cliente":"Novo cliente"; $("#btnDel").hidden = !c;
+  if (c){ for (const k of ["nome","tel","cpf","cidade","area","etapa","retorno","processo","origem","notas"]) frm[k].value = c[k]||""; frm.tags.value = (c.tags||[]).join(", "); frm.corretorId.value = corOf(c)?.id || ""; }
   updJur(); dlg.showModal();
 }
 dlg.addEventListener("close",()=>{
@@ -437,8 +933,7 @@ dlg.addEventListener("close",()=>{
   const d = Object.fromEntries(new FormData(frm));
   d.tags = d.tags.split(",").map(s=>s.trim()).filter(Boolean);
   const canon = CITY_LIST.find(c=>norm(c)===norm(d.cidade)); if (canon) d.cidade = canon;
-  if (editing) Object.assign(editing, d, {atualizado:Date.now()});
-  else { const c = {id:uid(), criado:Date.now(), documentos:[], ...d}; state.contatos.push(c); }
+  if (editing) Object.assign(editing, d, {atualizado:Date.now()}); else state.contatos.push({id:uid(), criado:Date.now(), documentos:[], ...d});
   save(); render();
 });
 $("#btnDel").addEventListener("click",()=>{
@@ -446,13 +941,12 @@ $("#btnDel").addEventListener("click",()=>{
     for (const d of editing.documentos||[]) if (d.fileId) idb.del(d.fileId).catch(()=>{});
     state.contatos = state.contatos.filter(c=>c!==editing); save(); dlg.close("cancel"); render(); }
 });
-$("#btnNew").addEventListener("click",()=>openForm());
 
-/* ===== Corretores ===== */
+/* ===== Parceiros ===== */
 const frmCor = $("#frmCor"), dlgCor = $("#dlgCor"); let editingCor = null;
 function openCor(k){
   editingCor = k||null; frmCor.reset();
-  $("#corTitle").textContent = k?"Editar corretor":"Novo corretor"; $("#btnCorDel").hidden = !k;
+  $("#corTitle").textContent = k?"Editar parceiro":"Novo parceiro"; $("#btnCorDel").hidden = !k;
   if (k) for (const f of ["nome","tel","email","regiao","pix","notas"]) frmCor[f].value = k[f]||"";
   dlgCor.showModal();
 }
@@ -465,16 +959,14 @@ dlgCor.addEventListener("close",()=>{
 $("#btnCorDel").addEventListener("click",()=>{
   if (!editingCor) return;
   const n = state.contatos.filter(c=>c.corretorId===editingCor.id).length;
-  if (confirm(`Excluir o corretor ${editingCor.nome}?${n?` Os ${n} cliente(s) dele ficarão “sem corretor”.`:""}`)){
+  if (confirm(`Excluir o parceiro ${editingCor.nome}?${n?` Os ${n} cliente(s) dele ficarão “sem parceiro”.`:""}`)){
     state.contatos.forEach(c=>{ if (c.corretorId===editingCor.id) c.corretorId = ""; });
     state.corretores = state.corretores.filter(k=>k!==editingCor); save(); dlgCor.close("cancel"); render(); }
 });
 function cobrarCorretor(k){
   const cls = state.contatos.filter(c=>c.corretorId===k.id && pendDocs(c).length);
-  const txt = `Olá, ${k.nome.split(" ")[0]}! Tudo bem? Segue a relação de documentos pendentes dos seus clientes:\n\n`
-    + cls.map(c=>`*${c.nome}*\n${bullets(pendDocs(c))}`).join("\n\n")
-    + `\n\nAssim que conseguir, por favor nos encaminhe. Obrigado!`;
-  openMsg({nome:k.nome, tel:k.tel}, txt);
+  openMsg({nome:k.nome, tel:k.tel}, `Olá, ${k.nome.split(" ")[0]}! Tudo bem? Segue a relação de documentos pendentes dos seus clientes:\n\n`
+    + cls.map(c=>`*${c.nome}*\n${bullets(pendDocs(c))}`).join("\n\n") + `\n\nAssim que conseguir, por favor nos encaminhe. Obrigado!`);
 }
 
 /* ===== Documentos do cliente ===== */
@@ -483,9 +975,9 @@ function openDocs(c){ docsFor = c; renderDocs(); $("#dlgDocs").showModal(); }
 function renderDocs(){
   const c = docsFor, k = corOf(c), s = docStats(c);
   $("#docsTitle").textContent = "Documentos – " + c.nome;
-  $("#docsSub").textContent = `${k?"Corretor: "+k.nome+" · ":""}${s.ok} de ${s.total} recebido(s)${s.pend?` · ${s.pend} pendente(s)`:""}`;
+  $("#docsSub").textContent = `${k?"Parceiro: "+k.nome+" · ":""}${s.ok} de ${s.total} recebido(s)${s.pend?` · ${s.pend} pendente(s)`:""}`;
   $("#docAskCor").hidden = !(k && k.tel && s.pend);
-  $("#docAskCli").hidden = !s.pend;
+  $("#docAskCli").hidden = !(s.pend && c.tel);
   $("#docsList").innerHTML = c.documentos.length ? c.documentos.map(d=>`<div class="doc-row">
     <span class="doc-name">${esc(d.nome)}${d.data?`<span class="hint"> · ${fmtDate(d.data)}</span>`:""}</span>
     <select data-doc-status="${d.id}" class="status-${d.status}" aria-label="Situação de ${esc(d.nome)}">${Object.entries(DOC_STATUS).map(([v,l])=>`<option value="${v}"${v===d.status?" selected":""}>${l}</option>`).join("")}</select>
@@ -494,14 +986,15 @@ function renderDocs(){
     <button type="button" class="danger" data-doc-del="${d.id}" aria-label="Remover ${esc(d.nome)}">✕</button></div>`).join("")
     : `<p class="empty">Nenhum documento ainda. Adicione abaixo ou use o checklist básico.</p>`;
 }
-function addDoc(nome){ nome = nome.trim(); if (!nome) return;
-  if (docsFor.documentos.some(d=>norm(d.nome)===norm(nome))) return;
-  docsFor.documentos.push({id:uid(), nome, status:"pendente"}); }
-$("#docAdd").addEventListener("click",()=>{ addDoc($("#docNew").value); $("#docNew").value=""; save(); renderDocs(); render(); });
+function addDoc(c, nome){ nome = nome.trim(); if (!nome) return null;
+  let d = c.documentos.find(x=>norm(x.nome)===norm(nome)); if (d) return d;
+  d = {id:uid(), nome, status:"pendente"}; c.documentos.push(d); return d; }
+$("#docAdd").addEventListener("click",()=>{ addDoc(docsFor, $("#docNew").value); $("#docNew").value=""; save(); renderDocs(); render(); });
 $("#docNew").addEventListener("keydown",e=>{ if (e.key==="Enter"){ e.preventDefault(); $("#docAdd").click(); } });
-$("#docChecklist").addEventListener("click",()=>{ CHECKLIST.forEach(addDoc); save(); renderDocs(); render(); });
+$("#docChecklist").addEventListener("click",()=>{ CHECKLIST.forEach(n=>addDoc(docsFor,n)); save(); renderDocs(); render(); });
 $("#docUpload").addEventListener("click",()=>{ attachTarget = null; $("#docFile").click(); });
-$("#docAskCli").addEventListener("click",()=>{ const i = state.modelos.findIndex(m=>/document/i.test(m.nome)); openMsg(docsFor, null, i<0?0:i); });
+const tplIdx = re => { const i = state.modelos.findIndex(m=>re.test(m.nome)); return i<0?0:i; };
+$("#docAskCli").addEventListener("click",()=>openMsg(docsFor, null, tplIdx(/document/i)));
 $("#docAskCor").addEventListener("click",()=>{ const k = corOf(docsFor);
   openMsg({nome:k.nome, tel:k.tel}, `Olá, ${k.nome.split(" ")[0]}! Tudo bem? Do(a) cliente *${docsFor.nome}* ainda estão faltando:\n${bullets(pendDocs(docsFor))}\n\nConsegue nos ajudar com esses documentos? Obrigado!`); });
 $("#docsList").addEventListener("change",e=>{
@@ -519,105 +1012,209 @@ $("#docFile").addEventListener("change", async e=>{
     if (d.fileId) idb.del(d.fileId).catch(()=>{});
     Object.assign(d, {fileId:fid, fileName:f.name, fileType:f.type, fileSize:f.size, data:today()});
     if (d.status==="pendente") d.status = "recebido";
+    saveDocToFolder(docsFor, d);
   }
   save(); renderDocs(); render();
 });
-async function viewDoc(d){
-  let blob = null; try { blob = await idb.get(d.fileId); } catch(_){}
+async function openFile(fileId, name){
+  let blob = null; try { blob = await idb.get(fileId); } catch(_){}
   if (!blob) return alert("Arquivo não encontrado neste navegador. Restaure um backup que contenha esse arquivo.");
   const url = URL.createObjectURL(blob), a = document.createElement("a");
   a.href = url; a.target = "_blank"; a.rel = "noopener";
-  if (!/^(image\/|application\/pdf)/.test(blob.type)) a.download = d.fileName || d.nome;
+  if (!/^(image\/|application\/pdf)/.test(blob.type)) a.download = name || "arquivo";
   a.click(); setTimeout(()=>URL.revokeObjectURL(url), 60000);
 }
 
+/* ===== Triagem de anexos ===== */
+function triSave(i, row){
+  const {v, nome, a} = triItems[i];
+  let cid = row.querySelector("[data-tri-cli]").value;
+  if (!cid) return toast("Escolha o cliente primeiro.");
+  if (cid==="__new"){
+    const n = prompt("Nome do novo cliente:"); if (!n || !n.trim()) return;
+    const c = {id:uid(), criado:Date.now(), nome:n.trim(), tel:"", etapa:"Aguardando documentos", area:AREAS[0], origem:"Parceiro (corretor)", corretorId: v.tipo==="parceiro" ? v.ref : "", documentos:[], tags:[]};
+    state.contatos.push(c); cid = c.id;
+  }
+  const c = cliById(cid);
+  if (!c.corretorId && v.tipo==="parceiro" && corById(v.ref)) c.corretorId = v.ref;
+  const nomeDoc = row.querySelector("[data-tri-doc]").value.trim() || nome.replace(/\.[^.]+$/,"");
+  let d = c.documentos.find(x=>norm(x.nome)===norm(nomeDoc) && !x.fileId);
+  if (!d){ d = {id:uid(), nome:nomeDoc, status:"recebido"}; c.documentos.push(d); }
+  Object.assign(d, {fileId:a.fileId, fileName:nome, fileType:mimeOf(nome), fileSize:a.size, data:isoDay(a.t)});
+  if (d.status==="pendente") d.status = "recebido";
+  Object.assign(a, {status:"triado", cli:c.id, doc:d.id});
+  saveDocToFolder(c, d);
+  save(); render(); toast(`Salvo em ${c.nome} › ${nomeDoc}`);
+}
+
+/* ===== Conversa ===== */
+async function openConv(v){
+  $("#convTitle").textContent = v.titulo;
+  $("#convSub").textContent = `${convLabel(v)}${convRef(v)?": "+convRef(v).nome:""} · ${v.nMsgs} mensagens · importada em ${fmtDT(v.importadoEm)}`;
+  const r = convRef(v);
+  $("#convActions").innerHTML = `${paraResponder(v)?`<button type="button" data-conv-done="${v.id}">✓ Marcar como respondida</button>`:""}${r&&r.tel?`<button type="button" class="wa" data-conv-wa="${v.id}">Abrir no WhatsApp</button>`:""}<button value="cancel">Fechar</button>`;
+  $("#convChat").innerHTML = `<p class="empty">Carregando…</p>`;
+  $("#dlgConv").showModal();
+  let msgs = []; try { msgs = await idb.get(v.id, "chats") || []; } catch(_){}
+  const last = msgs.slice(-400);
+  $("#convChat").innerHTML = (msgs.length>400?`<p class="hint">Mostrando as últimas 400 de ${msgs.length} mensagens.</p>`:"") + last.map(m=>{ const an = m.f && v.anexos[m.f];
+    return `<div class="msg${m.a===v.eu?" me":""}"><small>${esc(m.a)} · ${fmtDT(m.t)}</small>${esc(m.f ? "📎 "+m.x : m.x)}${an&&an.fileId?`<br><button type="button" data-file-open="${an.fileId}" data-file-name="${esc(m.f)}">Abrir anexo</button>`:""}</div>`; }).join("");
+  $("#convChat").scrollTop = 1e9;
+}
+
+/* ===== Agenda ===== */
+const frmEv = $("#frmEv"), dlgEv = $("#dlgEv"); let editingEv = null;
+function openEv(e){
+  editingEv = e||null; frmEv.reset();
+  frmEv.clienteId.innerHTML = `<option value="">— Sem cliente —</option>` + sortedClis().map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join("");
+  $("#evTitle").textContent = e?"Editar compromisso":"Novo compromisso"; $("#btnEvDel").hidden = !e;
+  if (e) for (const f of ["tipo","clienteId","data","hora","local","notas"]) frmEv[f].value = e[f]||""; else frmEv.data.value = today();
+  dlgEv.showModal();
+}
+dlgEv.addEventListener("close",()=>{
+  if (dlgEv.returnValue!=="save") return;
+  const d = Object.fromEntries(new FormData(frmEv));
+  if (editingEv) Object.assign(editingEv, d); else state.agenda.push({id:uid(), feito:false, ...d});
+  save(); render();
+});
+$("#btnEvDel").addEventListener("click",()=>{ if (editingEv && confirm("Excluir este compromisso?")){ state.agenda = state.agenda.filter(x=>x!==editingEv); save(); dlgEv.close("cancel"); render(); } });
+
 /* ===== Mensagens ===== */
-let msgFor = null;
-function fill(tpl, c){
+let msgFor = null, msgExtra = null;
+function fill(tpl, c, extra){
   const jur = jurOf(c.cidade);
   const vars = {nome:c.nome, primeiro_nome:(c.nome||"").split(" ")[0], cidade:c.cidade, vara:varaOf(jur)||"(competência não identificada)",
     area:c.area, processo:c.processo||"(a informar)", docs:bullets(pendDocs(c))||"(documentos a definir)",
-    retorno:fmtDate(c.retorno)||"(data a confirmar)", etapa:c.etapa, corretor:corOf(c)?.nome||""};
+    retorno:fmtDate(c.retorno)||"(data a confirmar)", etapa:c.etapa, corretor:corOf(c)?.nome||"", ...(extra||{})};
   return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in vars ? (vars[k]||"") : m);
 }
-function openMsg(target, text, tplIndex){
-  msgFor = target; $("#msgTitle").textContent = "Mensagem para "+target.nome;
+function openMsg(target, text, tplIndex, extra){
+  msgFor = target; msgExtra = extra||null; $("#msgTitle").textContent = "Mensagem para "+target.nome;
   $("#msgTplWrap").hidden = text!=null;
   if (text!=null) $("#msgText").value = text;
   else {
     $("#msgTpl").innerHTML = state.modelos.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join("");
     const i = tplIndex||0; $("#msgTpl").value = i;
-    $("#msgText").value = state.modelos[i] ? fill(state.modelos[i].texto,target) : "";
+    $("#msgText").value = state.modelos[i] ? fill(state.modelos[i].texto, target, msgExtra) : "";
   }
   $("#dlgMsg").showModal();
 }
-$("#msgTpl").addEventListener("change",e=>{ $("#msgText").value = fill(state.modelos[e.target.value].texto, msgFor); });
-const openWA = (c, text) => { if (!digits(c.tel)) return alert("Sem número de WhatsApp cadastrado.");
+$("#msgTpl").addEventListener("change",e=>{ $("#msgText").value = fill(state.modelos[e.target.value].texto, msgFor, msgExtra); });
+const openWA = (c, text) => { if (!c || !digits(c.tel)) return alert("Sem número de WhatsApp cadastrado.");
   window.open(`https://wa.me/${waNumber(c.tel)}${text?"?text="+encodeURIComponent(text):""}`,"_blank","noopener"); };
-$("#btnSend").addEventListener("click",()=>{ openWA(msgFor, $("#msgText").value); msgFor.ultimoContato = Date.now(); save(); });
+$("#btnSend").addEventListener("click",()=>{ openWA(msgFor, $("#msgText").value); });
 $("#btnCopy").addEventListener("click",async()=>{ try{ await navigator.clipboard.writeText($("#msgText").value); $("#btnCopy").textContent="Copiado ✓"; setTimeout(()=>$("#btnCopy").textContent="Copiar",1500);}catch(e){ $("#msgText").select(); } });
 
-/* ===== Eventos gerais ===== */
-document.addEventListener("click",e=>{
+/* ===== Backup e planilha ===== */
+function download(name, data, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+const toDataURL = blob => new Promise((res,rej)=>{ const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+async function backup(){
+  const arquivos = {}, ids = new Set();
+  for (const c of state.contatos) for (const d of c.documentos||[]) if (d.fileId) ids.add(d.fileId);
+  for (const v of state.conversas) for (const a of Object.values(v.anexos)) if (a.fileId && a.status==="novo") ids.add(a.fileId);
+  for (const id of ids){ try { const b = await idb.get(id); if (b) arquivos[id] = await toDataURL(b); } catch(_){} }
+  const chats = {}; for (const v of state.conversas){ try { chats[v.id] = await idb.get(v.id,"chats"); } catch(_){} }
+  download(`central-escritorio-backup-${today()}.json`, JSON.stringify({...state, arquivos, chats}), "application/json");
+}
+$("#fileImport").addEventListener("change",async e=>{
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); if (!Array.isArray(d.contatos)) throw 0; } catch(_){ return alert("Arquivo de backup inválido."); }
+  if (!confirm(`Restaurar ${d.contatos.length} cliente(s) e ${(d.corretores||[]).length} parceiro(s)? Os dados atuais serão substituídos.`)) return;
+  let falhas = 0;
+  for (const [id,url] of Object.entries(d.arquivos||{})){ try { await idb.put(id, await (await fetch(url)).blob()); } catch(_){ falhas++; } }
+  for (const [id,msgs] of Object.entries(d.chats||{})){ try { if (msgs) await idb.put(id, msgs, "chats"); } catch(_){} }
+  delete d.arquivos; delete d.chats; state = d; migrate(); save(); render();
+  if (falhas) alert(`${falhas} arquivo(s) não puderam ser restaurados.`);
+});
+function csv(){
+  const cols = [["Cliente",c=>c.nome],["WhatsApp",c=>fmtTel(c.tel)],["CPF",c=>c.cpf],["Parceiro",c=>corOf(c)?.nome],["Município",c=>c.cidade],["Justiça Federal",c=>jurOf(c.cidade)],
+    ["Área",c=>c.area],["Etapa",c=>c.etapa],["Retorno",c=>fmtDate(c.retorno)],["Processo",c=>c.processo],["Origem",c=>c.origem],["Etiquetas",c=>(c.tags||[]).join(", ")],
+    ["Docs recebidos",c=>{const s=docStats(c);return `${s.ok}/${s.total}`;}],["Docs pendentes",c=>pendDocs(c).join(", ")],["Anotações",c=>c.notas]];
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  download(`clientes-${today()}.csv`, "﻿"+[cols.map(x=>q(x[0])).join(";"), ...state.contatos.map(c=>cols.map(x=>q(x[1](c))).join(";"))].join("\r\n"), "text/csv");
+}
+
+/* ===== Eventos ===== */
+$("#btnNew").addEventListener("click",()=>openForm());
+$("#btnImportTop").addEventListener("click",()=>$("#impFile").click());
+$("#impFile").addEventListener("change",e=>{ const fs = [...e.target.files]; e.target.value = ""; if (fs.length) importFiles(fs); });
+document.addEventListener("dragover",e=>{ if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+document.addEventListener("drop",e=>{ const fs = [...(e.dataTransfer?.files||[])].filter(f=>/\.(zip|txt)$/i.test(f.name)); if (fs.length){ e.preventDefault(); importFiles(fs); } });
+
+document.addEventListener("click", async e=>{
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.tab){ tab = b.dataset.tab; try{localStorage.setItem(KEY+"-tab",tab);}catch(_){} render(); return; }
-  const c = b.dataset.id && state.contatos.find(x=>x.id===b.dataset.id);
-  if (b.dataset.act==="edit") openForm(c);
-  if (b.dataset.act==="msg") openMsg(c);
-  if (b.dataset.act==="docs") openDocs(c);
-  if (b.dataset.act==="askcli"){ const i = state.modelos.findIndex(m=>/document/i.test(m.nome)); openMsg(c, null, i<0?0:i); }
-  if (b.dataset.act==="wa") openWA(c);
-  const k = id => state.corretores.find(x=>x.id===id);
-  if (b.id==="corNew") openCor();
-  if (b.dataset.corEdit) openCor(k(b.dataset.corEdit));
-  if (b.dataset.corWa) openWA(k(b.dataset.corWa));
-  if (b.dataset.corCobrar) cobrarCorretor(k(b.dataset.corCobrar));
-  if (b.dataset.corDocs){ tab = "docs"; render(); $("#fCor").value = b.dataset.corDocs; render(); }
-  if (docsFor && (b.dataset.docView || b.dataset.docAttach || b.dataset.docDel)){
-    const d = docsFor.documentos.find(x=>x.id===(b.dataset.docView||b.dataset.docAttach||b.dataset.docDel));
-    if (b.dataset.docView) viewDoc(d);
-    if (b.dataset.docAttach){ attachTarget = d.id; $("#docFile").click(); }
-    if (b.dataset.docDel && confirm(`Remover “${d.nome}”${d.fileId?" e o arquivo anexado":""}?`)){
+  const ds = b.dataset;
+  if (ds.go){ return go(ds.go); }
+  const c = ds.id && cliById(ds.id);
+  switch (ds.act){
+    case "edit": return openForm(c);
+    case "msg": return openMsg(c);
+    case "docs": return openDocs(c);
+    case "askcli": return openMsg(c, null, tplIdx(/document/i));
+    case "wa": return openWA(c);
+    case "import": return $("#impFile").click();
+    case "cor-new": return openCor();
+    case "ev-new": return openEv();
+    case "csv": return csv();
+    case "backup": return backup();
+    case "restore": return $("#fileImport").click();
+    case "tpl-add": state.modelos.push({nome:"Novo modelo",texto:"Olá, {primeiro_nome}! "}); save(); return render();
+    case "tpl-reset": if (confirm("Substituir seus modelos pelos modelos padrão?")){ state.modelos = DEFAULT_TPLS.slice(); save(); render(); } return;
+    case "prom-clean": state.promessas = state.promessas.filter(p=>!p.feito); save(); return render();
+    case "fs-connect": try { await FS.connect(); toast("Pasta conectada."); } catch(err){ if (err.name!=="AbortError") alert("Não foi possível conectar a pasta."); } return render();
+    case "fs-regrant": try { await FS.regrant(); } catch(_){} return render();
+    case "fs-forget": if (confirm("Desconectar a pasta? Os arquivos continuam nela.")) await FS.forget(); return;
+    case "fs-scan": return FS.scan(true);
+    case "fs-docs": { let n = 0; for (const cl of state.contatos) for (const d of cl.documentos) if (d.fileId){ await saveDocToFolder(cl, d); n++; } return toast(`${n} documento(s) copiados para a pasta.`); }
+  }
+  const k = id => corById(id);
+  if (ds.corEdit) return openCor(k(ds.corEdit));
+  if (ds.corWa) return openWA(k(ds.corWa));
+  if (ds.corCobrar) return cobrarCorretor(k(ds.corCobrar));
+  if (ds.corDocs){ view = "documentos"; $("#fCor").innerHTML = ""; corOptions($("#fCor"), true); $("#fCor").value = ds.corDocs; render(); return; }
+  if (ds.convOpen) return openConv(state.conversas.find(v=>v.id===ds.convOpen));
+  if (ds.convWa){ const v = state.conversas.find(x=>x.id===ds.convWa); return openWA(convRef(v)); }
+  if (ds.convDone){ const v = state.conversas.find(x=>x.id===ds.convDone); v.respondidaEm = Date.now(); save(); render(); if ($("#dlgConv").open) $("#dlgConv").close(); return toast("Marcada como respondida."); }
+  if (ds.convDel){ const v = state.conversas.find(x=>x.id===ds.convDel);
+    if (!confirm(`Excluir a conversa “${v.titulo}”? Os documentos já salvos nos clientes continuam.`)) return;
+    for (const a of Object.values(v.anexos)) if (a.status!=="triado" && a.fileId) idb.del(a.fileId).catch(()=>{});
+    idb.del(v.id,"chats").catch(()=>{}); state.conversas = state.conversas.filter(x=>x!==v); state.promessas = state.promessas.filter(p=>p.convId!==v.id); save(); return render(); }
+  if (ds.fileOpen) return openFile(ds.fileOpen, ds.fileName);
+  if (ds.promDone){ const p = state.promessas.find(x=>x.id===ds.promDone); p.feito = true; save(); return render(); }
+  if (ds.promDel){ state.promessas = state.promessas.filter(x=>x.id!==ds.promDel); save(); return render(); }
+  if (ds.triSave) return triSave(+ds.triSave, b.closest(".tri"));
+  if (ds.triView){ const it = triItems[+ds.triView]; return openFile(it.a.fileId, it.nome); }
+  if (ds.triIgn){ const it = triItems[+ds.triIgn]; it.a.status = "ignorado"; idb.del(it.a.fileId).catch(()=>{}); it.a.fileId = null; save(); return render(); }
+  if (ds.triIgnall){ const v = state.conversas.find(x=>x.id===ds.triIgnall); const novos = Object.values(v.anexos).filter(a=>a.status==="novo");
+    if (!confirm(`Ignorar os ${novos.length} anexo(s) ainda não organizados de “${v.titulo}”?`)) return;
+    for (const a of novos){ a.status = "ignorado"; idb.del(a.fileId).catch(()=>{}); a.fileId = null; } save(); return render(); }
+  if (ds.evEdit) return openEv(state.agenda.find(x=>x.id===ds.evEdit));
+  if (ds.evDone){ state.agenda.find(x=>x.id===ds.evDone).feito = true; save(); return render(); }
+  if (ds.evLembrar){ const ev = state.agenda.find(x=>x.id===ds.evLembrar), cl = cliById(ev.clienteId);
+    return openMsg(cl, null, tplIdx(/lembrete/i), {retorno:`${fmtDate(ev.data)}${ev.hora?" às "+ev.hora:""}${ev.local?", em "+ev.local:""}`}); }
+  if (docsFor && $("#dlgDocs").open && (ds.docView || ds.docAttach || ds.docDel)){
+    const d = docsFor.documentos.find(x=>x.id===(ds.docView||ds.docAttach||ds.docDel));
+    if (ds.docView) return openFile(d.fileId, d.fileName);
+    if (ds.docAttach){ attachTarget = d.id; return $("#docFile").click(); }
+    if (ds.docDel && confirm(`Remover “${d.nome}”${d.fileId?" e o arquivo anexado":""}?`)){
       if (d.fileId) idb.del(d.fileId).catch(()=>{});
       docsFor.documentos = docsFor.documentos.filter(x=>x!==d); save(); renderDocs(); render(); }
+    return;
   }
-  if (b.dataset.tplDel!==undefined && confirm("Remover este modelo?")){ state.modelos.splice(+b.dataset.tplDel,1); save(); render(); }
-  if (b.id==="tplAdd"){ state.modelos.push({nome:"Novo modelo",texto:"Olá, {primeiro_nome}! "}); save(); render(); }
-  if (b.id==="tplReset" && confirm("Substituir seus modelos pelos modelos padrão?")){ state.modelos = DEFAULT_TPLS.slice(); save(); render(); }
+  if (ds.tplDel!==undefined && confirm("Remover este modelo?")){ state.modelos.splice(+ds.tplDel,1); save(); render(); }
+  if (b.id==="promAdd"){ const t = $("#promNew").value.trim(); if (t){ state.promessas.push({id:uid(), texto:t, t:Date.now(), feito:false}); save(); render(); } }
 });
+document.addEventListener("keydown",e=>{ if (e.key==="Enter" && e.target.id==="promNew"){ e.preventDefault(); document.getElementById("promAdd").click(); } });
 document.addEventListener("input",e=>{
   const t = e.target;
   if (t.dataset.tplName!==undefined){ state.modelos[t.dataset.tplName].nome = t.value; save(); }
   if (t.dataset.tplText!==undefined){ state.modelos[t.dataset.tplText].texto = t.value; save(); }
+  if (t.dataset.cfg){ state.config[t.dataset.cfg] = t.value.trim(); save(); renderNav(counts()); }
 });
-
-/* ===== Backup / CSV ===== */
-function download(name, data, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
-const toDataURL = blob => new Promise((res,rej)=>{ const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-$("#btnExport").addEventListener("click",async()=>{
-  const arquivos = {};
-  for (const c of state.contatos) for (const d of c.documentos||[]) if (d.fileId){
-    try { const b = await idb.get(d.fileId); if (b) arquivos[d.fileId] = await toDataURL(b); } catch(_){}
-  }
-  download(`central-whatsapp-backup-${today()}.json`, JSON.stringify({...state, arquivos}), "application/json");
-});
-$("#btnImport").addEventListener("click",()=>$("#fileImport").click());
-$("#fileImport").addEventListener("change",async e=>{
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
-  let d; try { d = JSON.parse(await f.text()); if (!Array.isArray(d.contatos)) throw 0; } catch(_){ return alert("Arquivo de backup inválido."); }
-  if (!confirm(`Restaurar ${d.contatos.length} cliente(s) e ${(d.corretores||[]).length} corretor(es)? Os dados atuais serão substituídos.`)) return;
-  let falhas = 0;
-  for (const [id,url] of Object.entries(d.arquivos||{})){ try { await idb.put(id, await (await fetch(url)).blob()); } catch(_){ falhas++; } }
-  state = {contatos:d.contatos, corretores:d.corretores||[], modelos:d.modelos||[]}; migrate(); save(); render();
-  if (falhas) alert(`${falhas} arquivo(s) não puderam ser restaurados.`);
-});
-$("#btnCsv").addEventListener("click",()=>{
-  const cols = [["Cliente",c=>c.nome],["WhatsApp",c=>fmtTel(c.tel)],["CPF",c=>c.cpf],["Corretor",c=>corOf(c)?.nome],["Município",c=>c.cidade],["Justiça Federal",c=>jurOf(c.cidade)],
-    ["Área",c=>c.area],["Etapa",c=>c.etapa],["Retorno",c=>fmtDate(c.retorno)],["Processo",c=>c.processo],["Origem",c=>c.origem],["Etiquetas",c=>(c.tags||[]).join(", ")],
-    ["Docs recebidos",c=>{const s=docStats(c);return `${s.ok}/${s.total}`;}],["Docs pendentes",c=>pendDocs(c).join(", ")],["Anotações",c=>c.notas]];
-  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
-  const lines = [cols.map(x=>q(x[0])).join(";"), ...state.contatos.map(c=>cols.map(x=>q(x[1](c))).join(";"))];
-  download(`clientes-${today()}.csv`, "﻿"+lines.join("\r\n"), "text/csv");
+document.addEventListener("change",e=>{
+  const t = e.target;
+  if (t.dataset.convLink){ const v = state.conversas.find(x=>x.id===t.dataset.convLink); const [tp, ref] = t.value.split(":");
+    v.tipo = tp==="par"?"parceiro":tp==="cli"?"cliente":""; v.ref = ref||""; save(); render(); }
 });
 
 /* ===== Tema ===== */
@@ -629,7 +1226,9 @@ $("#btnTheme").addEventListener("click",()=>{
   try{ localStorage.setItem(KEY+"-theme", document.documentElement.dataset.theme); }catch(_){}
 });
 
+/* ===== Início ===== */
 render();
+FS.restore().then(()=>{ render(); if (FS.ok) FS.afterConnect().catch(()=>{}); });
 </script>
 </body>
 </html>
