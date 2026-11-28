@@ -44,6 +44,7 @@ main{padding:0 16px 40px}
 .card .name{font-weight:600}
 .card .meta{color:var(--muted);font-size:13px}
 .chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;font-size:12px;margin:2px 4px 0 0}
+.chip.pend{background:transparent;border:1px solid var(--warn);color:var(--warn)}
 .due{color:var(--warn);font-weight:600}
 .late{color:var(--danger);font-weight:600}
 .row-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
@@ -52,7 +53,7 @@ table{width:100%;border-collapse:collapse}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top}
 th{font-size:13px;color:var(--muted)}
 .table-wrap{overflow-x:auto}
-dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:0;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:0;width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
 dialog::backdrop{background:#0007}
 dialog form{padding:16px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -66,23 +67,40 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
 .tpl textarea{min-height:90px}
 .empty{color:var(--muted);text-align:center;padding:24px}
 .right{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
-pre.preview{white-space:pre-wrap;background:var(--surface2);border-radius:8px;padding:10px;margin:8px 0;font:inherit}
+.group{border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.group-h{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.group-h h3{margin:0;font-size:16px}
+.cli{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.cli .cli-name{flex:1 1 200px;min-width:0}
+.bar{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;width:90px;display:inline-block;vertical-align:middle;margin-right:6px}
+.bar>i{display:block;height:100%;background:var(--accent)}
+.doc-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:7px 0;border-bottom:1px solid var(--border)}
+.doc-row .doc-name{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.doc-row select{width:auto}
+.doc-row button{padding:4px 8px;font-size:13px}
+.doc-add{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.doc-add input{flex:1 1 200px;width:auto}
+.status-pendente{color:var(--warn)}
+.status-conferido{color:var(--accent)}
 </style>
 </head>
 <body>
 <header>
   <h1>Central de Organização do WhatsApp</h1>
-  <button class="primary" id="btnNew">+ Novo contato</button>
-  <button id="btnExport" title="Baixar backup JSON">Backup</button>
-  <button id="btnImport" title="Restaurar backup JSON">Restaurar</button>
+  <button class="primary" id="btnNew">+ Novo cliente</button>
+  <button id="btnExport" title="Baixar backup completo, com os arquivos">Backup</button>
+  <button id="btnImport" title="Restaurar backup">Restaurar</button>
   <button id="btnCsv">Exportar CSV</button>
   <button id="btnTheme" aria-label="Alternar tema">◐</button>
   <input type="file" id="fileImport" accept="application/json" hidden>
+  <input type="file" id="docFile" multiple hidden>
 </header>
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-tab="board" aria-selected="true">Funil</button>
-  <button role="tab" data-tab="list" aria-selected="false">Lista</button>
+  <button role="tab" data-tab="list" aria-selected="false">Clientes</button>
+  <button role="tab" data-tab="docs" aria-selected="false">Documentos</button>
+  <button role="tab" data-tab="corretores" aria-selected="false">Corretores</button>
   <button role="tab" data-tab="today" aria-selected="false">Retornos</button>
   <button role="tab" data-tab="templates" aria-selected="false">Modelos de mensagem</button>
 </nav>
@@ -91,7 +109,8 @@ pre.preview{white-space:pre-wrap;background:var(--surface2);border-radius:8px;pa
   <section class="panel">
     <div class="stats" id="stats"></div>
     <div class="toolbar" id="filters">
-      <input id="q" type="search" placeholder="Buscar nome, telefone, cidade, nº do processo, etiqueta…">
+      <input id="q" type="search" placeholder="Buscar cliente, telefone, CPF, processo, documento, corretor…">
+      <select id="fCor" aria-label="Filtrar por corretor"></select>
       <select id="fArea"><option value="">Todas as áreas</option></select>
       <select id="fJur"><option value="">Todas as Seções/Subseções</option></select>
     </div>
@@ -101,24 +120,25 @@ pre.preview{white-space:pre-wrap;background:var(--surface2);border-radius:8px;pa
 
 <dialog id="dlg">
   <form method="dialog" id="frm">
-    <h2 id="dlgTitle" style="margin-top:0">Novo contato</h2>
+    <h2 id="dlgTitle" style="margin-top:0">Novo cliente</h2>
     <div class="grid2">
       <label class="full">Nome*<input name="nome" required></label>
       <label>WhatsApp* (com DDD)<input name="tel" required inputmode="tel" placeholder="(98) 98888-7777"></label>
       <label>CPF<input name="cpf" inputmode="numeric"></label>
-      <label>Município (MA)<input name="cidade" list="cidades" autocomplete="off"></label>
+      <label>Corretor responsável<select name="corretorId"></select></label>
+      <label>Município do cliente (MA)<input name="cidade" list="cidades" autocomplete="off"></label>
+      <div class="full jur" id="jurBox">Informe o município para ver em qual Justiça Federal o processo deve ser ajuizado.</div>
       <label>Área / Tipo de demanda<select name="area"></select></label>
-      <div class="full jur" id="jurBox">Informe o município para ver a competência territorial da JF.</div>
       <label>Etapa<select name="etapa"></select></label>
       <label>Próximo retorno<input type="date" name="retorno"></label>
       <label>Nº do processo<input name="processo" placeholder="0000000-00.0000.4.01.3700"></label>
       <label>Origem<select name="origem">
-        <option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Grupo de WhatsApp</option><option>Retorno de cliente</option><option>Outro</option>
+        <option>Corretor</option><option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Grupo de WhatsApp</option><option>Retorno de cliente</option><option>Outro</option>
       </select></label>
-      <label class="full">Etiquetas (separe por vírgula)<input name="tags" placeholder="urgente, docs pendentes, idoso"></label>
-      <label class="full">Documentos pendentes<textarea name="docs" rows="2" placeholder="RG, comprovante de residência, CNIS, laudos…"></textarea></label>
+      <label class="full">Etiquetas (separe por vírgula)<input name="tags" placeholder="urgente, idoso, prioridade"></label>
       <label class="full">Anotações<textarea name="notas" rows="3"></textarea></label>
     </div>
+    <p class="hint">Os documentos do cliente são organizados no botão “📁 Documentos”, depois de salvar.</p>
     <div class="right">
       <button type="button" class="danger" id="btnDel" hidden>Excluir</button>
       <button value="cancel" formnovalidate>Cancelar</button>
@@ -127,11 +147,50 @@ pre.preview{white-space:pre-wrap;background:var(--surface2);border-radius:8px;pa
   </form>
 </dialog>
 
+<dialog id="dlgCor">
+  <form method="dialog" id="frmCor">
+    <h2 id="corTitle" style="margin-top:0">Novo corretor</h2>
+    <div class="grid2">
+      <label class="full">Nome*<input name="nome" required></label>
+      <label>WhatsApp<input name="tel" inputmode="tel" placeholder="(98) 98888-7777"></label>
+      <label>E-mail<input name="email" type="email"></label>
+      <label>Cidade / Região de atuação<input name="regiao"></label>
+      <label>Chave PIX / dados para repasse<input name="pix"></label>
+      <label class="full">Anotações<textarea name="notas" rows="3"></textarea></label>
+    </div>
+    <div class="right">
+      <button type="button" class="danger" id="btnCorDel" hidden>Excluir</button>
+      <button value="cancel" formnovalidate>Cancelar</button>
+      <button class="primary" value="save">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgDocs">
+  <form method="dialog">
+    <h2 style="margin:0" id="docsTitle">Documentos</h2>
+    <p class="hint" id="docsSub"></p>
+    <div id="docsList"></div>
+    <div class="doc-add">
+      <input id="docNew" list="docSug" placeholder="Nome do documento (ex.: CNIS, laudo médico…)">
+      <button type="button" id="docAdd">+ Adicionar</button>
+    </div>
+    <div class="row-actions" style="margin-top:10px">
+      <button type="button" id="docChecklist">Adicionar checklist básico</button>
+      <button type="button" id="docUpload">📎 Anexar arquivos</button>
+      <button type="button" id="docAskCli">💬 Pedir pendentes ao cliente</button>
+      <button type="button" id="docAskCor">💬 Pedir pendentes ao corretor</button>
+    </div>
+    <p class="hint">Os arquivos anexados ficam guardados neste navegador. Faça backup com frequência.</p>
+    <div class="right"><button value="cancel">Fechar</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlgMsg">
   <form method="dialog">
     <h2 style="margin-top:0" id="msgTitle">Enviar mensagem</h2>
-    <label>Modelo<select id="msgTpl"></select></label>
-    <label style="margin-top:8px">Mensagem (pode editar antes de enviar)<textarea id="msgText" rows="8"></textarea></label>
+    <label id="msgTplWrap">Modelo<select id="msgTpl"></select></label>
+    <label style="margin-top:8px">Mensagem (pode editar antes de enviar)<textarea id="msgText" rows="10"></textarea></label>
     <div class="right">
       <button value="cancel">Fechar</button>
       <button type="button" id="btnCopy">Copiar</button>
@@ -141,6 +200,7 @@ pre.preview{white-space:pre-wrap;background:var(--surface2);border-radius:8px;pa
 </dialog>
 
 <datalist id="cidades"></datalist>
+<datalist id="docSug"></datalist>
 
 <script>
 "use strict";
@@ -160,10 +220,14 @@ for (const [jur, list] of Object.entries(JURIS)) for (const c of list.split(",")
 CITY_LIST.sort((a,b)=>a.localeCompare(b,"pt-BR"));
 const jurOf = city => CITY_MAP.get(norm(city)) || "";
 const varaOf = jur => !jur ? "" : jur.startsWith("Seção") ? "Seção Judiciária do Maranhão" : jur;
+const jurShort = jur => jur.replace("Subseção Judiciária de","SSJ").replace("Seção Judiciária do Maranhão (São Luís)","SJMA – São Luís");
 
 /* ===== Configuração ===== */
 const ETAPAS = ["Novo contato","Triagem","Aguardando documentos","Em análise","Requerimento administrativo","Ação ajuizada","Aguardando perícia/audiência","Concluído"];
 const AREAS = ["Previdenciário – Aposentadoria","Previdenciário – BPC/LOAS","Previdenciário – Auxílio-doença/Incapacidade","Previdenciário – Pensão por morte","Previdenciário – Salário-maternidade","Revisão de benefício","Servidor público federal","FGTS / Caixa","Saúde (União)","Outro"];
+const DOC_STATUS = {pendente:"Pendente", recebido:"Recebido", conferido:"Conferido ✓"};
+const CHECKLIST = ["RG ou CNH","CPF","Comprovante de residência","Procuração assinada","Contrato de honorários","Declaração de hipossuficiência"];
+const DOC_SUG = [...CHECKLIST,"CNIS","Carteira de trabalho","Laudos e exames médicos","Receitas médicas","Indeferimento do INSS","Carta de concessão","Certidão de nascimento","Certidão de casamento","Certidão de óbito","CadÚnico","Autodeclaração rural","Documentos de atividade rural","Contracheques","Extrato do FGTS"];
 const DEFAULT_TPLS = [
  {nome:"Boas-vindas", texto:"Olá, {primeiro_nome}! Tudo bem? Aqui é do escritório. Recebemos seu contato e vamos te ajudar com sua demanda de {area}. Pode me contar brevemente a sua situação?"},
  {nome:"Pedido de documentos", texto:"Olá, {primeiro_nome}! Para darmos andamento ao seu caso, precisamos dos seguintes documentos:\n{docs}\n\nPode enviar fotos legíveis por aqui mesmo. Obrigado!"},
@@ -174,36 +238,71 @@ const DEFAULT_TPLS = [
 
 /* ===== Armazenamento ===== */
 const KEY = "central-whatsapp-v1";
-let state = {contatos:[], modelos:DEFAULT_TPLS.slice()};
-try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.contatos)) state = {contatos:s.contatos, modelos:Array.isArray(s.modelos)&&s.modelos.length?s.modelos:DEFAULT_TPLS.slice()}; } catch(e){}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+let state = {contatos:[], corretores:[], modelos:DEFAULT_TPLS.slice()};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.contatos)) state = s; } catch(e){}
+function migrate(){
+  if (!Array.isArray(state.corretores)) state.corretores = [];
+  if (!Array.isArray(state.modelos) || !state.modelos.length) state.modelos = DEFAULT_TPLS.slice();
+  for (const c of state.contatos){
+    if (!Array.isArray(c.documentos)) c.documentos = (c.docs||"").split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).map(n=>({id:uid(),nome:n,status:"pendente"}));
+    delete c.docs;
+  }
+}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ alert("Não foi possível salvar neste navegador."); } };
 let tab = "board"; try { tab = localStorage.getItem(KEY+"-tab") || "board"; } catch(e){}
+
+/* Arquivos anexados ficam no IndexedDB do navegador */
+const idb = (()=>{ let p;
+  const open = () => p || (p = new Promise((res,rej)=>{ const r = indexedDB.open("central-whatsapp-arquivos",1);
+    r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = (mode, fn) => open().then(db => new Promise((res,rej)=>{ const t = db.transaction("files",mode); const r = fn(t.objectStore("files"));
+    t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }));
+  return { put:(k,v)=>tx("readwrite",s=>s.put(v,k)), get:k=>tx("readonly",s=>s.get(k)), del:k=>tx("readwrite",s=>s.delete(k)) };
+})();
 
 /* ===== Utilidades ===== */
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 const digits = s => (s||"").replace(/\D/g,"");
 const waNumber = t => { let d = digits(t); if (d.length===10||d.length===11) d = "55"+d; return d; };
-const fmtTel = t => { const d = digits(t).replace(/^55(?=\d{10,11}$)/,""); return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:t; };
+const fmtTel = t => { const d = digits(t).replace(/^55(?=\d{10,11}$)/,""); return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:(t||""); };
 const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
 const fmtDate = s => s ? s.split("-").reverse().join("/") : "";
 const dueClass = r => !r ? "" : r < today() ? "late" : r === today() ? "due" : "";
+const fmtSize = n => n>1048576 ? (n/1048576).toFixed(1)+" MB" : Math.max(1,Math.round(n/1024))+" KB";
+const corOf = c => state.corretores.find(k=>k.id===c.corretorId) || null;
+const docStats = c => { const d = c.documentos||[]; const ok = d.filter(x=>x.status!=="pendente").length; return {total:d.length, ok, pend:d.length-ok}; };
+const pendDocs = c => (c.documentos||[]).filter(x=>x.status==="pendente").map(x=>x.nome);
+const bullets = arr => arr.map(s=>"• "+s).join("\n");
+
+migrate();
 
 /* ===== Filtros ===== */
 $("#fArea").insertAdjacentHTML("beforeend", AREAS.map(a=>`<option>${esc(a)}</option>`).join(""));
 $("#fJur").insertAdjacentHTML("beforeend", Object.keys(JURIS).map(a=>`<option>${esc(a)}</option>`).join("")+`<option value="__none">Sem município / fora do MA</option>`);
 $("#cidades").innerHTML = CITY_LIST.map(c=>`<option value="${esc(c)}">`).join("");
-["q","fArea","fJur"].forEach(id => $("#"+id).addEventListener("input", render));
+$("#docSug").innerHTML = DOC_SUG.map(c=>`<option value="${esc(c)}">`).join("");
+["q","fArea","fJur","fCor"].forEach(id => $("#"+id).addEventListener("input", render));
+const sortedCors = () => state.corretores.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+function corOptions(sel, withAll){
+  const v = sel.value;
+  sel.innerHTML = (withAll?`<option value="">Todos os corretores</option>`:`<option value="">— Sem corretor —</option>`)
+    + sortedCors().map(k=>`<option value="${k.id}">${esc(k.nome)}</option>`).join("")
+    + (withAll?`<option value="__none">Sem corretor</option>`:"");
+  sel.value = [...sel.options].some(o=>o.value===v) ? v : "";
+}
 
 function filtered(){
-  const q = norm($("#q").value), a = $("#fArea").value, j = $("#fJur").value;
+  const q = norm($("#q").value), a = $("#fArea").value, j = $("#fJur").value, k = $("#fCor").value;
   return state.contatos.filter(c => {
     if (a && c.area !== a) return false;
     const cj = jurOf(c.cidade);
     if (j === "__none" ? cj : j && cj !== j) return false;
+    const cid = corOf(c)?.id || "";
+    if (k === "__none" ? cid : k && cid !== k) return false;
     if (!q) return true;
-    return norm([c.nome,c.tel,digits(c.tel),c.cpf,c.cidade,c.processo,(c.tags||[]).join(" "),c.notas,c.area,c.etapa].join(" ")).includes(q);
+    return norm([c.nome,c.tel,digits(c.tel),c.cpf,c.cidade,c.processo,(c.tags||[]).join(" "),c.notas,c.area,c.etapa,corOf(c)?.nome,(c.documentos||[]).map(d=>d.nome).join(" ")].join(" ")).includes(q);
   });
 }
 
@@ -211,57 +310,94 @@ function filtered(){
 function stats(){
   const all = state.contatos, t = today();
   const s = [
-    ["Contatos", all.length],
+    ["Clientes", all.length],
+    ["Corretores", state.corretores.length],
     ["Em andamento", all.filter(c=>c.etapa!=="Concluído").length],
+    ["Docs pendentes", all.reduce((n,c)=>n+docStats(c).pend,0)],
     ["Retornos hoje", all.filter(c=>c.retorno===t).length],
     ["Retornos atrasados", all.filter(c=>c.retorno && c.retorno<t && c.etapa!=="Concluído").length],
-    ["Aguardando docs", all.filter(c=>c.etapa==="Aguardando documentos").length],
   ];
   $("#stats").innerHTML = s.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
 }
+const progress = c => { const s = docStats(c); return s.total ? `<span class="bar"><i style="width:${Math.round(100*s.ok/s.total)}%"></i></span>${s.ok}/${s.total} docs` : "Sem documentos cadastrados"; };
 function cardHTML(c){
-  const jur = jurOf(c.cidade), dc = dueClass(c.retorno);
+  const jur = jurOf(c.cidade), dc = dueClass(c.retorno), k = corOf(c);
   return `<div class="card" draggable="true" data-id="${c.id}">
     <div class="name">${esc(c.nome)}</div>
     <div class="meta">${esc(fmtTel(c.tel))}${c.cidade?" · "+esc(c.cidade):""}</div>
+    ${k?`<div class="meta">👤 Corretor: ${esc(k.nome)}</div>`:""}
     ${c.area?`<div class="meta">${esc(c.area)}</div>`:""}
-    ${jur?`<div class="meta">⚖ ${esc(jur.replace("Subseção Judiciária de","SSJ").replace("Seção Judiciária do Maranhão","SJMA"))}</div>`:""}
+    ${jur?`<div class="meta">⚖ JF: ${esc(jurShort(jur))}</div>`:""}
+    <div class="meta">📁 ${progress(c)}</div>
     ${c.retorno?`<div class="meta ${dc}">↻ Retorno: ${fmtDate(c.retorno)}</div>`:""}
     <div>${(c.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
     ${actions(c)}</div>`;
 }
 const actions = c => `<div class="row-actions">
-  <button data-act="msg" data-id="${c.id}">💬 Mensagem</button>
-  <button data-act="wa" data-id="${c.id}">Abrir conversa</button>
-  <button data-act="edit" data-id="${c.id}">Editar</button></div>`;
+  <button type="button" data-act="msg" data-id="${c.id}">💬 Mensagem</button>
+  <button type="button" data-act="docs" data-id="${c.id}">📁 Documentos</button>
+  <button type="button" data-act="wa" data-id="${c.id}">Abrir conversa</button>
+  <button type="button" data-act="edit" data-id="${c.id}">Editar</button></div>`;
 
 function render(){
+  corOptions($("#fCor"), true);
   stats();
   document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
-  $("#filters").hidden = tab==="templates";
-  $("#stats").hidden = tab==="templates";
+  $("#filters").hidden = $("#stats").hidden = tab==="templates";
   const v = $("#view"), list = filtered();
   if (tab==="board"){
     v.innerHTML = `<div class="board">${ETAPAS.map(e=>{
       const items = list.filter(c=>c.etapa===e);
-      return `<div class="col" data-etapa="${esc(e)}"><h3>${esc(e)} (${items.length})</h3>${items.map(cardHTML).join("")||""}</div>`;
-    }).join("")}</div>${state.contatos.length?"":`<p class="empty">Nenhum contato ainda. Clique em “+ Novo contato”.</p>`}`;
+      return `<div class="col" data-etapa="${esc(e)}"><h3>${esc(e)} (${items.length})</h3>${items.map(cardHTML).join("")}</div>`;
+    }).join("")}</div>${state.contatos.length?"":`<p class="empty">Nenhum cliente ainda. Clique em “+ Novo cliente”.</p>`}`;
     bindDnD();
   } else if (tab==="list" || tab==="today"){
     let rows = list;
     if (tab==="today") rows = list.filter(c=>c.retorno && c.retorno<=today() && c.etapa!=="Concluído").sort((a,b)=>a.retorno.localeCompare(b.retorno));
     else rows = rows.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
-    v.innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>WhatsApp</th><th>Município / JF</th><th>Área</th><th>Etapa</th><th>Retorno</th><th></th></tr></thead><tbody>${
-      rows.map(c=>`<tr><td><b>${esc(c.nome)}</b>${c.processo?`<div class="hint">${esc(c.processo)}</div>`:""}</td><td>${esc(fmtTel(c.tel))}</td>
-      <td>${esc(c.cidade||"—")}<div class="hint">${esc(jurOf(c.cidade)||"")}</div></td><td>${esc(c.area||"")}</td><td>${esc(c.etapa)}</td>
+    v.innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Corretor</th><th>Município / JF</th><th>Etapa</th><th>Documentos</th><th>Retorno</th><th></th></tr></thead><tbody>${
+      rows.map(c=>`<tr><td><b>${esc(c.nome)}</b><div class="hint">${esc(c.area||"")}${c.processo?"<br>"+esc(c.processo):""}</div></td><td>${esc(fmtTel(c.tel))}</td>
+      <td>${esc(corOf(c)?.nome||"—")}</td>
+      <td>${esc(c.cidade||"—")}<div class="hint">${esc(jurOf(c.cidade)||"")}</div></td><td>${esc(c.etapa)}</td>
+      <td style="white-space:nowrap">${progress(c)}</td>
       <td class="${dueClass(c.retorno)}">${fmtDate(c.retorno)}</td><td>${actions(c)}</td></tr>`).join("")}</tbody></table></div>`
-      : `<p class="empty">${tab==="today"?"Nenhum retorno pendente para hoje. 🎉":"Nenhum contato encontrado."}</p>`;
+      : `<p class="empty">${tab==="today"?"Nenhum retorno pendente para hoje. 🎉":"Nenhum cliente encontrado."}</p>`;
+  } else if (tab==="docs"){
+    const groups = [...sortedCors().map(k=>({k, nome:k.nome})), {k:null, nome:"Sem corretor"}];
+    const html = groups.map(g=>{
+      const cls = list.filter(c=>(corOf(c)?.id||null)===(g.k?.id||null)).sort((a,b)=>docStats(b).pend-docStats(a).pend || a.nome.localeCompare(b.nome,"pt-BR"));
+      if (!cls.length) return "";
+      const pend = cls.reduce((n,c)=>n+docStats(c).pend,0);
+      return `<div class="group"><div class="group-h"><h3>${g.k?"👤 "+esc(g.nome):esc(g.nome)}</h3>
+        <span class="hint">${cls.length} cliente(s) · ${pend} documento(s) pendente(s)</span>
+        ${g.k && pend ? `<button type="button" data-cor-cobrar="${g.k.id}">💬 Cobrar pendências do corretor</button>`:""}</div>
+        ${cls.map(c=>{ const p = pendDocs(c); return `<div class="cli"><div class="cli-name"><b>${esc(c.nome)}</b> <span class="hint">${esc(c.etapa)}</span>
+          <div class="hint">${progress(c)}</div>
+          <div>${p.map(n=>`<span class="chip pend">${esc(n)}</span>`).join("")}</div></div>
+          <div class="row-actions"><button type="button" data-act="docs" data-id="${c.id}">📁 Abrir documentos</button>
+          ${p.length?`<button type="button" data-act="askcli" data-id="${c.id}">💬 Pedir ao cliente</button>`:""}</div></div>`; }).join("")}</div>`;
+    }).join("");
+    v.innerHTML = html || `<p class="empty">Nenhum cliente encontrado.</p>`;
+  } else if (tab==="corretores"){
+    const q = norm($("#q").value);
+    const cors = sortedCors().filter(k=>!q || norm([k.nome,k.tel,k.email,k.regiao].join(" ")).includes(q));
+    v.innerHTML = `<div class="row-actions" style="margin:0 0 10px"><button type="button" class="primary" id="corNew">+ Novo corretor</button></div>` +
+      (cors.length ? `<div class="table-wrap"><table><thead><tr><th>Corretor</th><th>WhatsApp</th><th>Região</th><th>Clientes</th><th>Docs pendentes</th><th></th></tr></thead><tbody>${
+        cors.map(k=>{ const cls = state.contatos.filter(c=>c.corretorId===k.id); const pend = cls.reduce((n,c)=>n+docStats(c).pend,0);
+          return `<tr><td><b>${esc(k.nome)}</b>${k.email?`<div class="hint">${esc(k.email)}</div>`:""}</td><td>${esc(fmtTel(k.tel))}</td><td>${esc(k.regiao||"")}</td>
+          <td>${cls.length} (${cls.filter(c=>c.etapa!=="Concluído").length} em andamento)</td><td class="${pend?"due":""}">${pend}</td>
+          <td><div class="row-actions">
+            <button type="button" data-cor-docs="${k.id}">📁 Ver documentos</button>
+            ${k.tel?`<button type="button" data-cor-wa="${k.id}">Abrir conversa</button>`:""}
+            ${pend&&k.tel?`<button type="button" data-cor-cobrar="${k.id}">💬 Cobrar pendências</button>`:""}
+            <button type="button" data-cor-edit="${k.id}">Editar</button></div></td></tr>`; }).join("")}</tbody></table></div>`
+        : `<p class="empty">Nenhum corretor cadastrado ainda.</p>`);
   } else {
-    v.innerHTML = `<p class="hint">Variáveis disponíveis: {nome} {primeiro_nome} {cidade} {vara} {area} {processo} {docs} {retorno} {etapa}</p>
+    v.innerHTML = `<p class="hint">Variáveis disponíveis: {nome} {primeiro_nome} {cidade} {vara} {area} {processo} {docs} {retorno} {etapa} {corretor}</p>
       ${state.modelos.map((m,i)=>`<div class="tpl"><input data-tpl-name="${i}" value="${esc(m.nome)}" aria-label="Nome do modelo">
       <textarea data-tpl-text="${i}" aria-label="Texto do modelo" style="margin-top:6px">${esc(m.texto)}</textarea>
-      <div class="row-actions"><button class="danger" data-tpl-del="${i}">Remover</button></div></div>`).join("")}
-      <div class="row-actions"><button class="primary" id="tplAdd">+ Novo modelo</button><button id="tplReset">Restaurar modelos padrão</button></div>`;
+      <div class="row-actions"><button type="button" class="danger" data-tpl-del="${i}">Remover</button></div></div>`).join("")}
+      <div class="row-actions"><button type="button" class="primary" id="tplAdd">+ Novo modelo</button><button type="button" id="tplReset">Restaurar modelos padrão</button></div>`;
   }
 }
 
@@ -277,22 +413,23 @@ function bindDnD(){
   });
 }
 
-/* ===== Formulário de contato ===== */
+/* ===== Formulário de cliente ===== */
 const frm = $("#frm"), dlg = $("#dlg"); let editing = null;
 frm.area.innerHTML = AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
 frm.etapa.innerHTML = ETAPAS.map(a=>`<option>${esc(a)}</option>`).join("");
 function updJur(){
-  const city = frm.cidade.value, jur = jurOf(city);
-  $("#jurBox").innerHTML = !city ? "Informe o município para ver a competência territorial da JF."
-    : jur ? `⚖ Competência territorial: <b>${esc(jur)}</b>` : `Município não encontrado na lista da JF-MA. Confira a grafia.`;
+  const jur = jurOf(frm.cidade.value), city = CITY_LIST.find(c=>norm(c)===norm(frm.cidade.value)) || frm.cidade.value;
+  $("#jurBox").innerHTML = !city ? "Informe o município para ver em qual Justiça Federal o processo deve ser ajuizado."
+    : jur ? `⚖ Clientes de <b>${esc(city)}</b> devem ajuizar na <b>${esc(jur)}</b>.` : `Município não encontrado na lista da JF-MA. Confira a grafia.`;
 }
 frm.cidade.addEventListener("input", updJur);
 function openForm(c){
-  editing = c||null; frm.reset();
-  $("#dlgTitle").textContent = c?"Editar contato":"Novo contato";
+  editing = c||null; frm.reset(); corOptions(frm.corretorId, false);
+  $("#dlgTitle").textContent = c?"Editar cliente":"Novo cliente";
   $("#btnDel").hidden = !c;
-  if (c) for (const k of ["nome","tel","cpf","cidade","area","etapa","retorno","processo","origem","docs","notas"]) frm[k].value = c[k]||"";
-  if (c) frm.tags.value = (c.tags||[]).join(", ");
+  if (c) for (const k of ["nome","tel","cpf","cidade","area","etapa","retorno","processo","origem","notas"]) frm[k].value = c[k]||"";
+  if (c) { frm.tags.value = (c.tags||[]).join(", "); frm.corretorId.value = corOf(c)?.id || ""; }
+  else if (state.corretores.length===1) frm.corretorId.value = state.corretores[0].id;
   updJur(); dlg.showModal();
 }
 dlg.addEventListener("close",()=>{
@@ -301,31 +438,122 @@ dlg.addEventListener("close",()=>{
   d.tags = d.tags.split(",").map(s=>s.trim()).filter(Boolean);
   const canon = CITY_LIST.find(c=>norm(c)===norm(d.cidade)); if (canon) d.cidade = canon;
   if (editing) Object.assign(editing, d, {atualizado:Date.now()});
-  else state.contatos.push({id:uid(), criado:Date.now(), ...d});
+  else { const c = {id:uid(), criado:Date.now(), documentos:[], ...d}; state.contatos.push(c); }
   save(); render();
 });
 $("#btnDel").addEventListener("click",()=>{
-  if (editing && confirm(`Excluir ${editing.nome}?`)){ state.contatos = state.contatos.filter(c=>c!==editing); save(); dlg.close("cancel"); render(); }
+  if (editing && confirm(`Excluir ${editing.nome} e todos os documentos anexados?`)){
+    for (const d of editing.documentos||[]) if (d.fileId) idb.del(d.fileId).catch(()=>{});
+    state.contatos = state.contatos.filter(c=>c!==editing); save(); dlg.close("cancel"); render(); }
 });
 $("#btnNew").addEventListener("click",()=>openForm());
+
+/* ===== Corretores ===== */
+const frmCor = $("#frmCor"), dlgCor = $("#dlgCor"); let editingCor = null;
+function openCor(k){
+  editingCor = k||null; frmCor.reset();
+  $("#corTitle").textContent = k?"Editar corretor":"Novo corretor"; $("#btnCorDel").hidden = !k;
+  if (k) for (const f of ["nome","tel","email","regiao","pix","notas"]) frmCor[f].value = k[f]||"";
+  dlgCor.showModal();
+}
+dlgCor.addEventListener("close",()=>{
+  if (dlgCor.returnValue!=="save") return;
+  const d = Object.fromEntries(new FormData(frmCor));
+  if (editingCor) Object.assign(editingCor, d); else state.corretores.push({id:uid(), ...d});
+  save(); render();
+});
+$("#btnCorDel").addEventListener("click",()=>{
+  if (!editingCor) return;
+  const n = state.contatos.filter(c=>c.corretorId===editingCor.id).length;
+  if (confirm(`Excluir o corretor ${editingCor.nome}?${n?` Os ${n} cliente(s) dele ficarão “sem corretor”.`:""}`)){
+    state.contatos.forEach(c=>{ if (c.corretorId===editingCor.id) c.corretorId = ""; });
+    state.corretores = state.corretores.filter(k=>k!==editingCor); save(); dlgCor.close("cancel"); render(); }
+});
+function cobrarCorretor(k){
+  const cls = state.contatos.filter(c=>c.corretorId===k.id && pendDocs(c).length);
+  const txt = `Olá, ${k.nome.split(" ")[0]}! Tudo bem? Segue a relação de documentos pendentes dos seus clientes:\n\n`
+    + cls.map(c=>`*${c.nome}*\n${bullets(pendDocs(c))}`).join("\n\n")
+    + `\n\nAssim que conseguir, por favor nos encaminhe. Obrigado!`;
+  openMsg({nome:k.nome, tel:k.tel}, txt);
+}
+
+/* ===== Documentos do cliente ===== */
+let docsFor = null, attachTarget = null;
+function openDocs(c){ docsFor = c; renderDocs(); $("#dlgDocs").showModal(); }
+function renderDocs(){
+  const c = docsFor, k = corOf(c), s = docStats(c);
+  $("#docsTitle").textContent = "Documentos – " + c.nome;
+  $("#docsSub").textContent = `${k?"Corretor: "+k.nome+" · ":""}${s.ok} de ${s.total} recebido(s)${s.pend?` · ${s.pend} pendente(s)`:""}`;
+  $("#docAskCor").hidden = !(k && k.tel && s.pend);
+  $("#docAskCli").hidden = !s.pend;
+  $("#docsList").innerHTML = c.documentos.length ? c.documentos.map(d=>`<div class="doc-row">
+    <span class="doc-name">${esc(d.nome)}${d.data?`<span class="hint"> · ${fmtDate(d.data)}</span>`:""}</span>
+    <select data-doc-status="${d.id}" class="status-${d.status}" aria-label="Situação de ${esc(d.nome)}">${Object.entries(DOC_STATUS).map(([v,l])=>`<option value="${v}"${v===d.status?" selected":""}>${l}</option>`).join("")}</select>
+    ${d.fileId?`<button type="button" data-doc-view="${d.id}" title="${esc(d.fileName)}">📄 Abrir (${fmtSize(d.fileSize||0)})</button>`:""}
+    <button type="button" data-doc-attach="${d.id}">${d.fileId?"Trocar arquivo":"📎 Anexar"}</button>
+    <button type="button" class="danger" data-doc-del="${d.id}" aria-label="Remover ${esc(d.nome)}">✕</button></div>`).join("")
+    : `<p class="empty">Nenhum documento ainda. Adicione abaixo ou use o checklist básico.</p>`;
+}
+function addDoc(nome){ nome = nome.trim(); if (!nome) return;
+  if (docsFor.documentos.some(d=>norm(d.nome)===norm(nome))) return;
+  docsFor.documentos.push({id:uid(), nome, status:"pendente"}); }
+$("#docAdd").addEventListener("click",()=>{ addDoc($("#docNew").value); $("#docNew").value=""; save(); renderDocs(); render(); });
+$("#docNew").addEventListener("keydown",e=>{ if (e.key==="Enter"){ e.preventDefault(); $("#docAdd").click(); } });
+$("#docChecklist").addEventListener("click",()=>{ CHECKLIST.forEach(addDoc); save(); renderDocs(); render(); });
+$("#docUpload").addEventListener("click",()=>{ attachTarget = null; $("#docFile").click(); });
+$("#docAskCli").addEventListener("click",()=>{ const i = state.modelos.findIndex(m=>/document/i.test(m.nome)); openMsg(docsFor, null, i<0?0:i); });
+$("#docAskCor").addEventListener("click",()=>{ const k = corOf(docsFor);
+  openMsg({nome:k.nome, tel:k.tel}, `Olá, ${k.nome.split(" ")[0]}! Tudo bem? Do(a) cliente *${docsFor.nome}* ainda estão faltando:\n${bullets(pendDocs(docsFor))}\n\nConsegue nos ajudar com esses documentos? Obrigado!`); });
+$("#docsList").addEventListener("change",e=>{
+  const id = e.target.dataset.docStatus; if (!id) return;
+  const d = docsFor.documentos.find(x=>x.id===id); d.status = e.target.value; if (d.status!=="pendente" && !d.data) d.data = today();
+  save(); renderDocs(); render();
+});
+$("#docFile").addEventListener("change", async e=>{
+  const files = [...e.target.files]; e.target.value = ""; if (!files.length || !docsFor) return;
+  for (const f of files){
+    let d = attachTarget && docsFor.documentos.find(x=>x.id===attachTarget); attachTarget = null;
+    const fid = uid();
+    try { await idb.put(fid, f); } catch(err){ alert("Não foi possível guardar o arquivo neste navegador."); return; }
+    if (!d){ d = {id:uid(), nome:f.name.replace(/\.[^.]+$/,""), status:"recebido"}; docsFor.documentos.push(d); }
+    if (d.fileId) idb.del(d.fileId).catch(()=>{});
+    Object.assign(d, {fileId:fid, fileName:f.name, fileType:f.type, fileSize:f.size, data:today()});
+    if (d.status==="pendente") d.status = "recebido";
+  }
+  save(); renderDocs(); render();
+});
+async function viewDoc(d){
+  let blob = null; try { blob = await idb.get(d.fileId); } catch(_){}
+  if (!blob) return alert("Arquivo não encontrado neste navegador. Restaure um backup que contenha esse arquivo.");
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener";
+  if (!/^(image\/|application\/pdf)/.test(blob.type)) a.download = d.fileName || d.nome;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(url), 60000);
+}
 
 /* ===== Mensagens ===== */
 let msgFor = null;
 function fill(tpl, c){
   const jur = jurOf(c.cidade);
   const vars = {nome:c.nome, primeiro_nome:(c.nome||"").split(" ")[0], cidade:c.cidade, vara:varaOf(jur)||"(competência não identificada)",
-    area:c.area, processo:c.processo||"(a informar)", docs:(c.docs||"").split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).map(s=>"• "+s).join("\n")||"(documentos a definir)",
-    retorno:fmtDate(c.retorno)||"(data a confirmar)", etapa:c.etapa};
+    area:c.area, processo:c.processo||"(a informar)", docs:bullets(pendDocs(c))||"(documentos a definir)",
+    retorno:fmtDate(c.retorno)||"(data a confirmar)", etapa:c.etapa, corretor:corOf(c)?.nome||""};
   return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in vars ? (vars[k]||"") : m);
 }
-function openMsg(c){
-  msgFor = c; $("#msgTitle").textContent = "Mensagem para "+c.nome;
-  $("#msgTpl").innerHTML = state.modelos.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join("");
-  $("#msgText").value = state.modelos[0] ? fill(state.modelos[0].texto,c) : "";
+function openMsg(target, text, tplIndex){
+  msgFor = target; $("#msgTitle").textContent = "Mensagem para "+target.nome;
+  $("#msgTplWrap").hidden = text!=null;
+  if (text!=null) $("#msgText").value = text;
+  else {
+    $("#msgTpl").innerHTML = state.modelos.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join("");
+    const i = tplIndex||0; $("#msgTpl").value = i;
+    $("#msgText").value = state.modelos[i] ? fill(state.modelos[i].texto,target) : "";
+  }
   $("#dlgMsg").showModal();
 }
 $("#msgTpl").addEventListener("change",e=>{ $("#msgText").value = fill(state.modelos[e.target.value].texto, msgFor); });
-const openWA = (c, text) => window.open(`https://wa.me/${waNumber(c.tel)}${text?"?text="+encodeURIComponent(text):""}`,"_blank","noopener");
+const openWA = (c, text) => { if (!digits(c.tel)) return alert("Sem número de WhatsApp cadastrado.");
+  window.open(`https://wa.me/${waNumber(c.tel)}${text?"?text="+encodeURIComponent(text):""}`,"_blank","noopener"); };
 $("#btnSend").addEventListener("click",()=>{ openWA(msgFor, $("#msgText").value); msgFor.ultimoContato = Date.now(); save(); });
 $("#btnCopy").addEventListener("click",async()=>{ try{ await navigator.clipboard.writeText($("#msgText").value); $("#btnCopy").textContent="Copiado ✓"; setTimeout(()=>$("#btnCopy").textContent="Copiar",1500);}catch(e){ $("#msgText").select(); } });
 
@@ -336,7 +564,23 @@ document.addEventListener("click",e=>{
   const c = b.dataset.id && state.contatos.find(x=>x.id===b.dataset.id);
   if (b.dataset.act==="edit") openForm(c);
   if (b.dataset.act==="msg") openMsg(c);
+  if (b.dataset.act==="docs") openDocs(c);
+  if (b.dataset.act==="askcli"){ const i = state.modelos.findIndex(m=>/document/i.test(m.nome)); openMsg(c, null, i<0?0:i); }
   if (b.dataset.act==="wa") openWA(c);
+  const k = id => state.corretores.find(x=>x.id===id);
+  if (b.id==="corNew") openCor();
+  if (b.dataset.corEdit) openCor(k(b.dataset.corEdit));
+  if (b.dataset.corWa) openWA(k(b.dataset.corWa));
+  if (b.dataset.corCobrar) cobrarCorretor(k(b.dataset.corCobrar));
+  if (b.dataset.corDocs){ tab = "docs"; render(); $("#fCor").value = b.dataset.corDocs; render(); }
+  if (docsFor && (b.dataset.docView || b.dataset.docAttach || b.dataset.docDel)){
+    const d = docsFor.documentos.find(x=>x.id===(b.dataset.docView||b.dataset.docAttach||b.dataset.docDel));
+    if (b.dataset.docView) viewDoc(d);
+    if (b.dataset.docAttach){ attachTarget = d.id; $("#docFile").click(); }
+    if (b.dataset.docDel && confirm(`Remover “${d.nome}”${d.fileId?" e o arquivo anexado":""}?`)){
+      if (d.fileId) idb.del(d.fileId).catch(()=>{});
+      docsFor.documentos = docsFor.documentos.filter(x=>x!==d); save(); renderDocs(); render(); }
+  }
   if (b.dataset.tplDel!==undefined && confirm("Remover este modelo?")){ state.modelos.splice(+b.dataset.tplDel,1); save(); render(); }
   if (b.id==="tplAdd"){ state.modelos.push({nome:"Novo modelo",texto:"Olá, {primeiro_nome}! "}); save(); render(); }
   if (b.id==="tplReset" && confirm("Substituir seus modelos pelos modelos padrão?")){ state.modelos = DEFAULT_TPLS.slice(); save(); render(); }
@@ -348,21 +592,32 @@ document.addEventListener("input",e=>{
 });
 
 /* ===== Backup / CSV ===== */
-function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
-$("#btnExport").addEventListener("click",()=>download(`central-whatsapp-backup-${today()}.json`, JSON.stringify(state,null,2), "application/json"));
+function download(name, data, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+const toDataURL = blob => new Promise((res,rej)=>{ const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+$("#btnExport").addEventListener("click",async()=>{
+  const arquivos = {};
+  for (const c of state.contatos) for (const d of c.documentos||[]) if (d.fileId){
+    try { const b = await idb.get(d.fileId); if (b) arquivos[d.fileId] = await toDataURL(b); } catch(_){}
+  }
+  download(`central-whatsapp-backup-${today()}.json`, JSON.stringify({...state, arquivos}), "application/json");
+});
 $("#btnImport").addEventListener("click",()=>$("#fileImport").click());
 $("#fileImport").addEventListener("change",async e=>{
-  const f = e.target.files[0]; if (!f) return;
-  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.contatos)) throw 0;
-    if (confirm(`Restaurar ${d.contatos.length} contato(s)? Os dados atuais serão substituídos.`)){ state = {contatos:d.contatos, modelos:d.modelos?.length?d.modelos:DEFAULT_TPLS.slice()}; save(); render(); }
-  } catch(_){ alert("Arquivo de backup inválido."); }
-  e.target.value = "";
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  let d; try { d = JSON.parse(await f.text()); if (!Array.isArray(d.contatos)) throw 0; } catch(_){ return alert("Arquivo de backup inválido."); }
+  if (!confirm(`Restaurar ${d.contatos.length} cliente(s) e ${(d.corretores||[]).length} corretor(es)? Os dados atuais serão substituídos.`)) return;
+  let falhas = 0;
+  for (const [id,url] of Object.entries(d.arquivos||{})){ try { await idb.put(id, await (await fetch(url)).blob()); } catch(_){ falhas++; } }
+  state = {contatos:d.contatos, corretores:d.corretores||[], modelos:d.modelos||[]}; migrate(); save(); render();
+  if (falhas) alert(`${falhas} arquivo(s) não puderam ser restaurados.`);
 });
 $("#btnCsv").addEventListener("click",()=>{
-  const cols = ["nome","tel","cpf","cidade","jf","area","etapa","retorno","processo","origem","tags","docs","notas"];
+  const cols = [["Cliente",c=>c.nome],["WhatsApp",c=>fmtTel(c.tel)],["CPF",c=>c.cpf],["Corretor",c=>corOf(c)?.nome],["Município",c=>c.cidade],["Justiça Federal",c=>jurOf(c.cidade)],
+    ["Área",c=>c.area],["Etapa",c=>c.etapa],["Retorno",c=>fmtDate(c.retorno)],["Processo",c=>c.processo],["Origem",c=>c.origem],["Etiquetas",c=>(c.tags||[]).join(", ")],
+    ["Docs recebidos",c=>{const s=docStats(c);return `${s.ok}/${s.total}`;}],["Docs pendentes",c=>pendDocs(c).join(", ")],["Anotações",c=>c.notas]];
   const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
-  const lines = [cols.join(";"), ...state.contatos.map(c=>cols.map(k=>q(k==="jf"?jurOf(c.cidade):k==="tags"?(c.tags||[]).join(", "):k==="retorno"?fmtDate(c.retorno):c[k])).join(";"))];
-  download(`contatos-${today()}.csv`, "﻿"+lines.join("\r\n"), "text/csv");
+  const lines = [cols.map(x=>q(x[0])).join(";"), ...state.contatos.map(c=>cols.map(x=>q(x[1](c))).join(";"))];
+  download(`clientes-${today()}.csv`, "﻿"+lines.join("\r\n"), "text/csv");
 });
 
 /* ===== Tema ===== */
