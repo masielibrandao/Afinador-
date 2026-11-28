@@ -199,6 +199,11 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
       <label class="full">Nome*<input name="nome" required></label>
       <label>WhatsApp (com DDD)<input name="tel" inputmode="tel" placeholder="(98) 98888-7777"></label>
       <label>CPF<input name="cpf" inputmode="numeric"></label>
+      <label>RG<input name="rg"></label>
+      <label>Estado civil<select name="estadoCivil"><option value="">—</option><option>solteiro(a)</option><option>casado(a)</option><option>divorciado(a)</option><option>viúvo(a)</option><option>em união estável</option></select></label>
+      <label>Profissão<input name="profissao" placeholder="Ex.: pescador(a) artesanal, lavrador(a)"></label>
+      <label>Nacionalidade<input name="nacionalidade" placeholder="brasileiro(a)"></label>
+      <label class="full">Endereço (rua, nº, bairro)<input name="endereco"></label>
       <label>Parceiro (corretor) que indicou<select name="corretorId"></select></label>
       <label>Município do cliente (MA)<input name="cidade" list="cidades" autocomplete="off"></label>
       <div class="full jur" id="jurBox">Informe o município para ver em qual Justiça Federal o processo deve ser ajuizado.</div>
@@ -334,6 +339,37 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
   </form>
 </dialog>
 
+<dialog id="dlgCtr">
+  <form method="dialog" id="frmCtr">
+    <h2 id="ctrTitle" style="margin-top:0">Contrato e procuração</h2>
+    <div class="grid2">
+      <label>Benefício / ação<select name="beneficio"></select></label>
+      <label>Modelo de contrato<select name="modelo"><option value="exito">Ad Exitum (% do que sair)</option><option value="completo">% dos atrasados + salários de benefício</option></select></label>
+      <label>Honorários (%)<input name="pct" inputmode="decimal" placeholder="Ex.: 30"></label>
+      <label id="ctrSbWrap">Nº de salários de benefício<input name="sb" type="number" min="0" max="24" placeholder="Ex.: 8"></label>
+      <div class="full" id="ctrAviso"></div>
+      <label class="full" style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="guardar" style="width:auto"> <span>Guardar estes valores na tabela para este benefício</span></label>
+      <div class="full eyebrow" style="margin-top:6px">Dados do cliente (vão para o contrato e a procuração)</div>
+      <label>CPF<input name="cpf" inputmode="numeric"></label>
+      <label>RG<input name="rg"></label>
+      <label>Estado civil<select name="estadoCivil"><option value="">—</option><option>solteiro(a)</option><option>casado(a)</option><option>divorciado(a)</option><option>viúvo(a)</option><option>em união estável</option></select></label>
+      <label>Profissão<input name="profissao"></label>
+      <label>Nacionalidade<input name="nacionalidade" placeholder="brasileiro(a)"></label>
+      <label>Município<input name="cidade" list="cidades" autocomplete="off"></label>
+      <label class="full">Endereço (rua, nº, bairro)<input name="endereco"></label>
+      <label>Cidade da assinatura<input name="cidadeAss"></label>
+      <label>Data<input type="date" name="data"></label>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="incContrato" checked style="width:auto"> Contrato</label>
+      <label style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="incProc" checked style="width:auto"> Procuração</label>
+    </div>
+    <div class="right">
+      <button value="cancel" formnovalidate>Fechar</button>
+      <button type="button" id="ctrWord">⬇ Baixar Word</button>
+      <button type="button" class="primary" id="ctrVer">Ver e imprimir (PDF)</button>
+    </div>
+  </form>
+</dialog>
+
 <datalist id="cidades"></datalist>
 <datalist id="docSug"></datalist>
 
@@ -359,7 +395,10 @@ const jurShort = jur => jur.replace("Subseção Judiciária de","SSJ").replace("
 
 /* ===== Configuração ===== */
 const ETAPAS = ["Novo contato","Triagem","Aguardando documentos","Em análise","Requerimento administrativo","Ação ajuizada","Aguardando perícia/audiência","Concluído"];
-const AREAS = ["Previdenciário – Aposentadoria","Previdenciário – BPC/LOAS","Previdenciário – Auxílio-doença/Incapacidade","Previdenciário – Pensão por morte","Previdenciário – Salário-maternidade","Seguro-defeso (pescador artesanal)","Segurado especial (rural/pesca)","Revisão de benefício","Servidor público federal","FGTS / Caixa","Saúde (União)","Outro"];
+const AREAS = ["BPC/LOAS deficiência","BPC/LOAS idoso","Aposentadoria por idade rural","Aposentadoria híbrida","Aposentadoria por idade urbana","Pensão por morte","Salário-maternidade rural","Salário-maternidade urbano","Auxílio por incapacidade","Aposentadoria por incapacidade","Auxílio-acidente","Seguro-defeso (pescador artesanal)","Retroação de DIB","Revisão de benefício","Descontos indevidos","Outro"];
+const DEFAULT_DOCS = {"exito": {"nome": "Contrato Ad Exitum (% do que sair no processo)", "texto": "# CONTRATO DE PRESTAÇÃO DE SERVIÇOS DE ADVOCACIA\n\n**DAS PARTES**\n\n**CONTRATANTE:** {cliente_qualificacao}.\n\n**CONTRATADA:** {adv_nome}, advogada, inscrita na {adv_oab}, com escritório profissional na {adv_endereco}.\n\nFirmam contrato de prestação de serviços profissionais conforme as cláusulas e condições a seguir:\n\n**DO OBJETO E DA RESPONSABILIDADE**\n\n**CLÁUSULA 1ª** – O presente contrato tem por objeto a atuação da CONTRATADA no pedido de {beneficio}, nas esferas administrativa e/ou judicial. O CONTRATANTE declara estar ciente de seu dever de comparecer a todos os atos processuais em que houver necessidade de sua presença, bem como fornecer os elementos necessários à defesa de seus direitos, comprometendo-se a cumprir as instruções dadas a cada oportunidade pela CONTRATADA.\n\n**DOS HONORÁRIOS PROFISSIONAIS**\n\n**CLÁUSULA 2ª** – Em virtude de o CONTRATANTE não ter condições pecuniárias para arcar antecipadamente com os honorários contratados (Código de Ética e Disciplina da OAB, art. 35, § 1º), fica acordado que o presente instrumento será regido na modalidade “Ad Exitum”, condicionado, portanto, ao sucesso da causa, correspondendo os honorários ao valor de {percentual}% ({percentual_extenso} por cento) do valor que sair do processo administrativo/judicial previdenciário.\n\n**CLÁUSULA 3ª** – O CONTRATANTE autoriza a CONTRATADA a receber verba ou importância em seu nome, bem como descontar os honorários advocatícios acordados, ficando obrigada a CONTRATADA a reembolsar o CONTRATANTE no valor correspondente, conforme a cláusula 2ª.\n\n**Parágrafo único** – Devido ao caráter excepcional deste instrumento, regido na modalidade “Ad Exitum”, o CONTRATANTE nada deverá à CONTRATADA em caso de insucesso da demanda.\n\n**DA CIÊNCIA POR PARTE DO CONTRATANTE**\n\n**CLÁUSULA 4ª** – O CONTRATANTE declara que, antes de assinar, examinou e leu o presente instrumento, reconhecendo-o em tudo correto. Declara ainda que reconhece, desde já, como líquida e certa a obrigação contraída por este instrumento particular.\n\nPor estarem de acordo e contratados, firmam o presente instrumento em duas vias, de igual teor e forma, para um só efeito, na presença das testemunhas abaixo assinadas, que a tudo assistem.\n\n>> {cidade_assinatura} (MA), {data_extenso}.\n\n[[assinaturas]]\n\n[[testemunhas]]"}, "completo": {"nome": "Contrato % dos atrasados + salários de benefício", "texto": "# CONTRATO DE HONORÁRIOS ADVOCATÍCIOS\n\nPelo presente instrumento particular de contrato de prestação de serviços advocatícios, que entre si fazem, de um lado, {cliente_qualificacao}, doravante denominado(a) CONTRATANTE, e, do outro lado, {adv_nome}, advogada inscrita na {adv_oab}, com endereço profissional na {adv_endereco}, doravante simplesmente denominada CONTRATADA, fica ajustado o seguinte, referente ao pedido de {beneficio}:\n\n**HONORÁRIOS:** Fica acertado entre as partes, em caso de êxito na via administrativa, o pagamento de honorários contratuais advocatícios na base de {percentual}% ({percentual_extenso} por cento) dos valores atrasados mais {salarios_extenso} ({salarios}) salários de benefício (vigentes à época da concessão), quando concedido benefício por tempo indeterminado, ou {percentual}% do valor recebido, limitado a uma anuidade, nos demais casos, incluindo-se os pedidos de prorrogação, com fundamento na tabela de honorários da OAB/MA. Fica acertado ainda o pagamento de eventual mandado de segurança, este independente de êxito, tendo como referência o valor fixado na tabela de honorários da OAB/MA.\n\n**Parágrafo 1º** – Em demanda judicial, além do estipulado no caput, o CONTRATANTE pagará também o valor mínimo da tabela da OAB/MA referente às ações de curatela/tutela/guarda, recursos, sustentação oral e/ou ao processo administrativo que tenham sido manejados, independentemente de êxito, e também o valor referente a qualquer diligência que tenha sido feita pela CONTRATADA a fim de ofertar solução à lide, respeitando-se os valores previstos na referida tabela, devendo o CONTRATANTE complementar o valor, caso necessário.\n\n**Parágrafo 2º** – O CONTRATANTE poderá consultar a tabela de honorários da OAB/MA no site da Seccional.\n\n**Parágrafo 3º** – Os honorários incidirão também sobre os valores atrasados, sejam eles pagos por RPV, precatório, complemento positivo ou alvará judicial.\n\n**Parágrafo 4º** – Os honorários serão pagos à CONTRATADA no mesmo dia do recebimento, em uma única parcela, após o recebimento do primeiro pagamento, cabível inclusive quando houver antecipação dos efeitos da tutela, independentemente dos honorários sucumbenciais a que fizer jus a CONTRATADA.\n\n**Parágrafo 5º** – Desde já o CONTRATANTE autoriza a retenção dos honorários advocatícios na monta de {percentual}% em favor da CONTRATADA ou de pessoa por ela indicada, por ocasião do pagamento judicial ou administrativo.\n\n**Parágrafo 6º** – O CONTRATANTE é responsável por todas as informações prestadas, bem como pelas documentações fornecidas à CONTRATADA para o ajuizamento da ação.\n\n**Parágrafo 7º** – Após a assinatura deste contrato, havendo revogação da procuração outorgada ou desistência da ação pelo CONTRATANTE, este se obriga a compensar a CONTRATADA pelos serviços jurídicos e/ou administrativos, com êxito ou não, promovidos até a data da revogação ou desistência, seja esta expressa ou tácita, configurada pela omissão do CONTRATANTE em realizar atos necessários à continuidade do processo, observada a tabela de honorários da OAB/MA.\n\n**Parágrafo 8º** – A compensação devida à CONTRATADA, conforme o Parágrafo 7º, será calculada com base no valor dos serviços jurídicos e/ou administrativos prestados até o momento da revogação ou desistência, respeitando-se os valores mínimos estabelecidos na tabela de honorários da OAB/MA vigente na data da revogação ou desistência.\n\n**Parágrafo 9º** – Em caso de averbação de tempo de serviço, planejamento previdenciário ou ação de exibição de documentos, pagará o CONTRATANTE o mínimo previsto na tabela de honorários da OAB/MA.\n\n**Parágrafo 10º** – O CONTRATANTE fica ciente de que a revogação ou desistência ficará constituída apenas se ocorrer de forma presencial, com a assinatura do distrato.\n\n**Parágrafo 11º** – Em caso de mora ou inadimplência por parte do CONTRATANTE, este deverá pagar multa contratual de 10% sobre o valor do débito, mais juros de 1% ao mês.\n\n**Parágrafo 12º** – A apuração dos valores devidos, em caso de desistência ou revogação, será demonstrada no processo de execução/monitória, com a descrição de cada ato praticado pela CONTRATADA.\n\n**Parágrafo 13º** – Em cumprimento à Lei Geral de Proteção de Dados Pessoais – LGPD (Lei nº 13.709/2018, com a redação dada pela Lei nº 13.853/2019), a CONTRATADA se obriga a respeitar a privacidade do CONTRATANTE, comprometendo-se a proteger e manter em sigilo todos os dados pessoais fornecidos em função deste contrato, salvo os casos em que seja obrigada, por autoridades públicas, a revelar tais informações a terceiros. Nos termos do art. 7º, VI, da LGPD, a CONTRATADA está autorizada a realizar o tratamento de dados pessoais do CONTRATANTE (exercício regular de direitos em processo judicial) e, com base no art. 10, I, da LGPD, possui legítimo interesse em armazenar, acessar, avaliar, modificar, transferir e comunicar, sob qualquer forma e por tempo indeterminado, peças processuais, contratos, e-mails, cartas, senha de acesso ao GOV.BR e demais documentos relativos ao objeto desta contratação, sempre em apoio às atividades técnicas e intelectuais desenvolvidas pela CONTRATADA, em especial para comprovação e defesa da regular prestação dos serviços advocatícios.\n\n**Parágrafo 14º** – A CONTRATADA declara que está e sempre esteve comprometida com o comportamento ético e probo nas relações mantidas com entidades e órgãos públicos, em especial com o Poder Judiciário, abstendo-se de praticar condutas de corrupção ou fraude, e que cumpre e zela para que seus parceiros também cumpram as normas de prevenção e combate à corrupção (Lei nº 12.846/2013) e à lavagem de dinheiro.\n\n>> {cidade_assinatura} (MA), {data_extenso}.\n\n[[assinaturas]]\n\n[[testemunhas]]"}, "procuracao": {"nome": "Procuração Ad Judicia et Extra (com isenção de IR)", "texto": "# PROCURAÇÃO “AD JUDICIA ET EXTRA”\n\n**OUTORGANTE:** {cliente_qualificacao}, nomeia e constitui sua procuradora:\n\n**OUTORGADA:** {adv_nome}, brasileira, {adv_estado_civil}, advogada, inscrita na {adv_oab}, CPF nº {adv_cpf}, com escritório profissional na {adv_endereco}.\n\n**PODERES:** Pelo presente instrumento particular de procuração, o(a) OUTORGANTE nomeia e constitui sua PROCURADORA a OUTORGADA, conferindo-lhe amplos, gerais e ilimitados poderes para o foro em geral, além dos poderes para pedir a justiça gratuita e assinar declaração de hipossuficiência econômica, conforme o disposto no art. 105 do CPC/2015, com cláusula ad judicia et extra, perante qualquer órgão, juízo ou tribunal, instância superior, promovendo quaisquer medidas judiciais necessárias à garantia dos direitos e interesses do(a) OUTORGANTE, propondo as ações que julgar convenientes e defendendo-o(a) nas que porventura lhe sejam propostas, seguindo umas e outras até final decisão, usando todos os recursos necessários, podendo ainda a OUTORGADA, especificamente, receber citação, confessar, reconhecer a procedência do pedido, transigir, desistir, renunciar ao direito sobre o qual se funda a ação, receber alvarás, dar quitação, receber e dar quitação de RPV, firmar compromisso e assinar, bem como substabelecer, com ou sem reserva. Ainda, o(a) OUTORGANTE confere poderes à OUTORGADA para o fim especial de representá-lo(a) perante qualquer órgão do INSTITUTO NACIONAL DO SEGURO SOCIAL (INSS), requerer benefícios, recadastrar, juntar e retirar documentos, fazer declarações e justificações, receber pensões, vencimentos ou auxílios, vencidos e vincendos, acertar vínculos, assinar livros e termos. Também, poderes para requerer certidão de inteiro teor em qualquer cartório do Brasil, bem como prestar e assinar DECLARAÇÃO DE ISENÇÃO DE IMPOSTO DE RENDA. Por fim, o(a) OUTORGANTE autoriza a OUTORGADA, nos casos que admitirem a autocomposição, a observância do art. 190 do CPC, com escopo de garantir melhor efetividade e celeridade na solução do litígio.\n\n>> {cidade_assinatura} (MA), {data_extenso}.\n\n[[assinatura:OUTORGANTE]]"}};
+const DEFAULT_HON = {"Salário-maternidade rural":{modelo:"exito",pct:"50",sb:""},"Salário-maternidade urbano":{modelo:"exito",pct:"50",sb:""}};
+const ADV_DEFAULT = {adv_nome:"MASIELI BRANDÃO LOPES", adv_oab:"OAB/MA sob o nº 9.772", adv_estado_civil:"solteira", adv_endereco:"Rua do Aeroporto, 125, Aeroporto, Santa Inês (MA)", adv_cpf:"", cidadeAssinatura:"Santa Inês"};
 const DOC_STATUS = {pendente:"Pendente", recebido:"Recebido", conferido:"Conferido ✓"};
 const CHECKLIST = ["RG ou CNH","CPF","Comprovante de residência","Procuração assinada","Contrato de honorários","Declaração de hipossuficiência"];
 const DOC_SUG = [...CHECKLIST,"CNIS","Carteira de trabalho","Laudos e exames médicos","Receitas médicas","Indeferimento do INSS","Carta de concessão","Certidão de nascimento","Certidão de casamento","Certidão de óbito","CadÚnico","Autodeclaração rural","Documentos de atividade rural","RGP / Carteira de pescador","Declaração da colônia de pescadores","Comprovantes de venda do pescado","Contracheques","Extrato do FGTS"];
@@ -413,6 +452,10 @@ function migrate(){
   if (!Array.isArray(s.modelos) || !s.modelos.length) s.modelos = DEFAULT_TPLS.slice();
   if (!s.config || typeof s.config!=="object") s.config = {};
   if (!s.importados || typeof s.importados!=="object") s.importados = {};
+  if (!s.docModelos || typeof s.docModelos!=="object") s.docModelos = JSON.parse(JSON.stringify(DEFAULT_DOCS));
+  for (const k of Object.keys(DEFAULT_DOCS)) if (!s.docModelos[k]) s.docModelos[k] = {...DEFAULT_DOCS[k]};
+  if (!s.honorarios || typeof s.honorarios!=="object") s.honorarios = JSON.parse(JSON.stringify(DEFAULT_HON));
+  for (const [k,v] of Object.entries(ADV_DEFAULT)) if (s.config[k]===undefined) s.config[k] = v;
   for (const c of s.contatos){
     if (!Array.isArray(c.documentos)) c.documentos = (c.docs||"").split(/\n|,|;/).map(x=>x.trim()).filter(Boolean).map(n=>({id:uid(),nome:n,status:"pendente"}));
     delete c.docs;
@@ -645,7 +688,7 @@ const NAV = [
   ["WhatsApp", [["responder","💬","Para responder","resp"],["prometi","🤝","O que prometi","prom"],["anexos","📎","Anexos para organizar","anex"],["conversas","🗂️","Conversas importadas"]]],
   ["Escritório", [["funil","📋","Funil de clientes"],["clientes","👥","Clientes"],["documentos","📁","Documentos","docs"],["agenda","📅","Agenda e retornos","agHoje"],["financeiro","💰","Financeiro","fin"]]],
   ["Parceiros", [["parceiros","🧑‍💼","Parceiros (corretores)"]]],
-  ["Ajustes", [["modelos","✉️","Modelos de mensagem"],["config","⚙️","Configurações e pasta"]]],
+  ["Ajustes", [["contratos","📄","Contratos e honorários"],["modelos","✉️","Modelos de mensagem"],["config","⚙️","Configurações e pasta"]]],
 ];
 let view = "inicio"; try { view = localStorage.getItem(KEY+"-view") || "inicio"; } catch(_){}
 function go(v){ view = v; try { localStorage.setItem(KEY+"-view", v); } catch(_){} render(); window.scrollTo(0,0); }
@@ -687,6 +730,7 @@ const cliActions = c => `<div class="row-actions">
   <button type="button" data-act="msg" data-id="${c.id}">💬 Mensagem</button>
   <button type="button" data-act="docs" data-id="${c.id}">📁 Documentos</button>
   ${c.tel?`<button type="button" data-act="wa" data-id="${c.id}">Abrir conversa</button>`:""}
+  <button type="button" data-act="ctr" data-id="${c.id}">📄 Contrato</button>
   <button type="button" data-act="lan-cli" data-id="${c.id}">💰 Lançar</button>
   <button type="button" data-act="edit" data-id="${c.id}">Editar</button></div>`;
 function cardHTML(c){
@@ -1001,6 +1045,114 @@ function finCsv(){
   const rows = state.lancamentos.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(l=>[fmtDate(l.data),T[l.tipo],cliById(l.clienteId)?.nome,corById(l.corretorId)?.nome,l.descricao,String(l.valor).replace(".",","),l.pago?"Sim":"Não",fmtDate(l.dataPag)].map(q).join(";"));
   download(`financeiro-${today()}.csv`, "﻿"+[["Vencimento/Data","Tipo","Cliente","Parceiro","Descrição","Valor","Pago/Recebido","Data do pagamento"].map(q).join(";"), ...rows].join("\r\n"), "text/csv");
 }
+/* ===== Contratos e procurações ===== */
+const EXT = ["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","quatorze","quinze","dezesseis","dezessete","dezoito","dezenove","vinte"];
+function extenso(n){
+  n = Math.round(+n); if (isNaN(n) || n<0) return "";
+  if (n<=20) return EXT[n];
+  const D = ["","","vinte","trinta","quarenta","cinquenta","sessenta","setenta","oitenta","noventa"];
+  if (n<100) return D[Math.floor(n/10)] + (n%10 ? " e "+EXT[n%10] : "");
+  return n===100 ? "cem" : String(n);
+}
+const BL = "______________________";
+function qualificacao(c){
+  return `${(c.nome||BL).toUpperCase()}, ${c.nacionalidade||"brasileiro(a)"}, ${c.estadoCivil||BL}, ${c.profissao||BL}, portador(a) do RG nº ${c.rg||BL}, inscrito(a) no CPF nº ${c.cpf||BL}, residente e domiciliado(a) em ${c.endereco||BL}, ${c.cidade||BL}/MA`;
+}
+function docVars(c, o){
+  const cf = state.config, d = o.data ? new Date(o.data+"T12:00:00") : new Date();
+  return { cliente_qualificacao:qualificacao(c), nome:(c.nome||"").toUpperCase(), cpf:c.cpf||BL, rg:c.rg||BL, beneficio:o.beneficio||BL,
+    percentual:o.pct||"____", percentual_extenso:o.pct?extenso(parseBRL(o.pct)):"________", salarios:o.sb||"____", salarios_extenso:o.sb?extenso(o.sb):"________",
+    adv_nome:cf.adv_nome||BL, adv_oab:cf.adv_oab||BL, adv_cpf:cf.adv_cpf||BL, adv_estado_civil:cf.adv_estado_civil||BL, adv_endereco:cf.adv_endereco||BL,
+    cidade_assinatura:o.cidadeAss||cf.cidadeAssinatura||BL, data_extenso:d.toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"}) };
+}
+function renderDocText(texto, v){
+  const t = texto.replace(/\{(\w+)\}/g,(m,k)=>k in v ? v[k] : m);
+  const fmt = x => esc(x).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>");
+  return t.split(/\n\s*\n/).map(b=>{ b = b.trim(); if (!b) return "";
+    if (b.startsWith("# ")) return `<h1>${fmt(b.slice(2))}</h1>`;
+    if (b.startsWith(">> ")) return `<p class="center">${fmt(b.slice(3))}</p>`;
+    if (b==="[[assinaturas]]") return `<div class="sig"><div>${esc(v.adv_nome)}<br>${esc(v.adv_oab.replace(/\s*sob o n[ºo°]\s*/i," "))}<br><b>CONTRATADA</b></div><div>${esc(v.nome)}<br>CPF: ${esc(v.cpf)}<br><b>CONTRATANTE</b></div></div>`;
+    if (b==="[[testemunhas]]") return `<p style="margin-top:28px"><b>TESTEMUNHAS:</b></p><div class="sig"><div>Nome:<br>CPF:</div><div>Nome:<br>CPF:</div></div>`;
+    const a = b.match(/^\[\[assinatura:(.+)\]\]$/); if (a) return `<div class="sig one"><div>${esc(v.nome)}<br><b>${esc(a[1])}</b></div></div>`;
+    return `<p>${fmt(b)}</p>`; }).join("\n");
+}
+function docPage(title, sections, printable){
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+@page{size:A4;margin:2.5cm 2cm 2cm 3cm}
+body{font:12pt/1.5 "Times New Roman",Times,serif;color:#000;background:#fff;max-width:17cm;margin:0 auto;padding:0 16px 32px}
+h1{font-size:13pt;text-align:center;margin:18px 0}p{text-align:justify;margin:0 0 10px}.center{text-align:center;margin-top:18px}
+.doc{page-break-after:always;break-after:page}.doc:last-child{page-break-after:auto;break-after:auto}
+.sig{display:flex;gap:40px;justify-content:space-between;margin-top:44px;flex-wrap:wrap}.sig div{flex:1;min-width:200px;text-align:center;border-top:1px solid #000;padding-top:4px;font-size:11pt}
+.sig.one{justify-content:center}.sig.one div{flex:0 1 60%}
+.bar{position:sticky;top:0;background:#eef0f5;padding:10px;text-align:center;margin:0 -16px 12px;font:14px system-ui,sans-serif}.bar button{font:inherit;padding:8px 14px;cursor:pointer}
+@media print{.bar{display:none}}
+</style></head><body>${printable?`<div class="bar"><button onclick="print()">🖨 Imprimir / Salvar em PDF</button></div>`:""}${sections.map(h=>`<div class="doc">${h}</div>`).join("")}</body></html>`;
+}
+const frmCtr = $("#frmCtr"), dlgCtr = $("#dlgCtr"); let ctrFor = null;
+frmCtr.beneficio.innerHTML = AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
+function ctrLoadHon(){
+  const h = state.honorarios[frmCtr.beneficio.value] || {};
+  frmCtr.modelo.value = h.modelo || "completo"; frmCtr.pct.value = h.pct || ""; frmCtr.sb.value = h.sb || "";
+  frmCtr.guardar.checked = !h.pct; ctrUI();
+}
+function ctrUI(){
+  const comp = frmCtr.modelo.value==="completo";
+  $("#ctrSbWrap").hidden = !comp;
+  const falta = []; if (!frmCtr.pct.value) falta.push("o percentual"); if (comp && !frmCtr.sb.value) falta.push("o nº de salários de benefício");
+  const dados = ["cpf","rg","estadoCivil","profissao","endereco","cidade"].filter(k=>!frmCtr[k].value).length;
+  $("#ctrAviso").innerHTML = (falta.length ? `<p class="banner warn" style="margin:0">⚠ Falta definir ${falta.join(" e ")} para <b>${esc(frmCtr.beneficio.value)}</b>. Preencha aqui ou na tabela em “Contratos e honorários”. Sem isso, o documento sai com um espaço em branco.</p>` : "")
+    + (dados ? `<p class="hint" style="margin:6px 0 0">${dados} dado(s) do cliente em branco: sairão como linha para preencher à mão.</p>` : "");
+}
+frmCtr.addEventListener("input", e=>{ if (e.target.name==="beneficio") ctrLoadHon(); else ctrUI(); });
+frmCtr.addEventListener("change", e=>{ if (e.target.name==="beneficio") ctrLoadHon(); else ctrUI(); });
+function openCtr(c){
+  ctrFor = c; frmCtr.reset();
+  $("#ctrTitle").textContent = "Contrato e procuração – " + c.nome;
+  frmCtr.beneficio.value = AREAS.includes(c.area) ? c.area : "Outro";
+  for (const k of ["cpf","rg","estadoCivil","profissao","nacionalidade","endereco","cidade"]) frmCtr[k].value = c[k]||"";
+  frmCtr.cidadeAss.value = state.config.cidadeAssinatura || ""; frmCtr.data.value = today();
+  ctrLoadHon(); dlgCtr.showModal();
+}
+function ctrBuild(){
+  const f = Object.fromEntries(new FormData(frmCtr)), c = ctrFor;
+  for (const k of ["cpf","rg","estadoCivil","profissao","nacionalidade","endereco","cidade"]) c[k] = (f[k]||"").trim();
+  if (f.guardar && f.pct) state.honorarios[f.beneficio] = {modelo:f.modelo, pct:f.pct, sb:f.sb||""};
+  if (!f.incContrato && !f.incProc){ toast("Marque o contrato e/ou a procuração."); return null; }
+  const v = docVars(c, {beneficio:f.beneficio, pct:f.pct, sb:f.modelo==="completo"?f.sb:"", cidadeAss:f.cidadeAss, data:f.data});
+  const secs = [];
+  if (f.incContrato) secs.push(renderDocText(state.docModelos[f.modelo].texto, v));
+  if (f.incProc) secs.push(renderDocText(state.docModelos.procuracao.texto, v));
+  if (f.incContrato) addDoc(c, "Contrato de honorários"); if (f.incProc) addDoc(c, "Procuração assinada");
+  c.contrato = {beneficio:f.beneficio, modelo:f.modelo, pct:f.pct, sb:f.sb, data:f.data};
+  save(); render();
+  return {secs, title:`${f.incContrato?"Contrato":""}${f.incContrato&&f.incProc?" e ":""}${f.incProc?"Procuração":""} – ${c.nome}`};
+}
+$("#ctrVer").addEventListener("click",()=>{ const r = ctrBuild(); if (!r) return;
+  const url = URL.createObjectURL(new Blob([docPage(r.title, r.secs, true)], {type:"text/html"}));
+  const w = window.open(url, "_blank"); if (!w) toast("Permita abrir janelas para visualizar o documento."); setTimeout(()=>URL.revokeObjectURL(url), 120000); });
+$("#ctrWord").addEventListener("click",()=>{ const r = ctrBuild(); if (!r) return;
+  const html = docPage(r.title, r.secs, false).replace("<html lang=\"pt-BR\">", "<html lang=\"pt-BR\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:w=\"urn:schemas-microsoft-com:office:word\">");
+  download(safeName(r.title)+".doc", "﻿"+html, "application/msword"); });
+
+VIEWS.contratos = function(){
+  const cf = state.config, H = state.honorarios;
+  const linhas = AREAS.map(a=>{ const h = H[a] || {}; const falta = !h.pct || (h.modelo!=="exito" && !h.sb);
+    return `<tr><td><b>${esc(a)}</b>${falta?` <span class="due">· a definir</span>`:""}</td>
+      <td><select data-hon="${esc(a)}" data-k="modelo" style="width:auto"><option value="completo"${h.modelo!=="exito"?" selected":""}>% atrasados + salários de benefício</option><option value="exito"${h.modelo==="exito"?" selected":""}>Ad Exitum (% do que sair)</option></select></td>
+      <td><input data-hon="${esc(a)}" data-k="pct" value="${esc(h.pct||"")}" inputmode="decimal" placeholder="%" style="width:80px"></td>
+      <td>${h.modelo==="exito"?`<span class="hint">—</span>`:`<input data-hon="${esc(a)}" data-k="sb" value="${esc(h.sb||"")}" type="number" min="0" max="24" placeholder="nº" style="width:80px">`}</td></tr>`; }).join("");
+  const advF = (k,l,ph) => `<label>${l}<input data-cfg="${k}" value="${esc(cf[k]||"")}" placeholder="${ph||""}"></label>`;
+  return `<div class="vh"><h2>Contratos e honorários</h2></div>
+    <p class="hint">Para gerar: abra o cliente e clique em <b>📄 Contrato</b>. O contrato e a procuração saem preenchidos com os dados dele e com os honorários desta tabela.</p>
+    <div class="panel"><b>Tabela de honorários por benefício / ação</b><p class="hint">Diga quanto cobra em cada caso. “% atrasados + salários de benefício”: ex.: 30% dos atrasados + 8 salários. “Ad Exitum”: um percentual sobre o que sair no processo (ex.: salário-maternidade 50%).</p>
+      <div class="table-wrap"><table><thead><tr><th>Benefício / ação</th><th>Modelo de contrato</th><th>Honorários (%)</th><th>Nº de salários de benefício</th></tr></thead><tbody>${linhas}</tbody></table></div></div>
+    <div class="panel"><b>Dados da advogada (vão no contrato e na procuração)</b><div class="grid2" style="margin-top:8px">
+      ${advF("adv_nome","Nome completo")}${advF("adv_oab","Inscrição na OAB","OAB/MA sob o nº 9.772")}${advF("adv_cpf","CPF da advogada (vai na procuração)","000.000.000-00")}
+      ${advF("adv_estado_civil","Estado civil")}${advF("adv_endereco","Endereço do escritório")}${advF("cidadeAssinatura","Cidade padrão da assinatura")}</div></div>
+    <div class="panel"><b>Textos dos modelos</b><p class="hint">Você pode ajustar a redação. Variáveis: {cliente_qualificacao} {nome} {cpf} {rg} {beneficio} {percentual} {percentual_extenso} {salarios} {salarios_extenso} {adv_nome} {adv_oab} {adv_cpf} {adv_estado_civil} {adv_endereco} {cidade_assinatura} {data_extenso}. Linha com “# ” vira título; “>> ” centraliza; **texto** fica em negrito; [[assinaturas]], [[testemunhas]] e [[assinatura:OUTORGANTE]] criam os campos de assinatura.</p>
+      ${Object.entries(state.docModelos).map(([id,m])=>`<details class="tpl"><summary><b>${esc(m.nome)}</b></summary><textarea data-docmod="${id}" rows="16" style="margin-top:8px;font-size:13px">${esc(m.texto)}</textarea>
+        <div class="row-actions" style="margin-top:6px"><button type="button" data-docmod-reset="${id}">Restaurar texto original</button></div></details>`).join("")}</div>`;
+};
 const linkOptions = v => `<option value="">Não vinculada</option>`
   + `<optgroup label="Parceiros">${sortedCors().map(k=>`<option value="par:${k.id}"${v.tipo==="parceiro"&&v.ref===k.id?" selected":""}>${esc(k.nome)}</option>`).join("")}</optgroup>`
   + `<optgroup label="Clientes">${sortedClis().map(c=>`<option value="cli:${c.id}"${v.tipo==="cliente"&&v.ref===c.id?" selected":""}>${esc(c.nome)}</option>`).join("")}</optgroup>`;
@@ -1066,9 +1218,9 @@ function updJur(){
 }
 frm.cidade.addEventListener("input", updJur);
 function openForm(c){
-  editing = c||null; frm.reset(); corOptions(frm.corretorId, false);
+  editing = c||null; frm.reset(); corOptions(frm.corretorId, false); frm.area.innerHTML = AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
   $("#dlgTitle").textContent = c?"Editar cliente":"Novo cliente"; $("#btnDel").hidden = !c;
-  if (c){ for (const k of ["nome","tel","cpf","cidade","area","etapa","retorno","processo","origem","notas"]) frm[k].value = c[k]||""; frm.tags.value = (c.tags||[]).join(", "); frm.corretorId.value = corOf(c)?.id || ""; }
+  if (c){ if (c.area && !AREAS.includes(c.area)) frm.area.insertAdjacentHTML("beforeend", `<option>${esc(c.area)}</option>`); for (const k of ["nome","tel","cpf","rg","estadoCivil","profissao","nacionalidade","endereco","cidade","area","etapa","retorno","processo","origem","notas"]) frm[k].value = c[k]||""; frm.tags.value = (c.tags||[]).join(", "); frm.corretorId.value = corOf(c)?.id || ""; }
   updJur(); dlg.showModal();
 }
 dlg.addEventListener("close",()=>{
@@ -1301,6 +1453,7 @@ document.addEventListener("click", async e=>{
     case "lan-new": return openLan();
     case "lan-cli": return openLan(null, {clienteId:c.id, descricao:"Honorários"});
     case "lan-csv": return finCsv();
+    case "ctr": return openCtr(c);
     case "csv": return csv();
     case "backup": return backup();
     case "restore": return $("#fileImport").click();
@@ -1334,6 +1487,7 @@ document.addEventListener("click", async e=>{
   if (ds.triIgnall){ const v = state.conversas.find(x=>x.id===ds.triIgnall); const novos = Object.values(v.anexos).filter(a=>a.status==="novo");
     if (!confirm(`Ignorar os ${novos.length} anexo(s) ainda não organizados de “${v.titulo}”?`)) return;
     for (const a of novos){ a.status = "ignorado"; idb.del(a.fileId).catch(()=>{}); a.fileId = null; } save(); return render(); }
+  if (ds.docmodReset && confirm("Voltar este modelo ao texto original?")){ state.docModelos[ds.docmodReset] = {...DEFAULT_DOCS[ds.docmodReset]}; save(); return render(); }
   if (ds.lanEdit) return openLan(state.lancamentos.find(x=>x.id===ds.lanEdit));
   if (ds.lanPagar){ receber(state.lancamentos.find(x=>x.id===ds.lanPagar)); save(); return render(); }
   if (ds.lanCobrar){ const l = state.lancamentos.find(x=>x.id===ds.lanCobrar), cl = cliById(l.clienteId);
@@ -1361,10 +1515,13 @@ document.addEventListener("input",e=>{
   if (t.dataset.tplName!==undefined){ state.modelos[t.dataset.tplName].nome = t.value; save(); }
   if (t.dataset.tplText!==undefined){ state.modelos[t.dataset.tplText].texto = t.value; save(); }
   if (t.dataset.cfg){ state.config[t.dataset.cfg] = t.value.trim(); save(); renderNav(counts()); }
+  if (t.dataset.docmod){ state.docModelos[t.dataset.docmod].texto = t.value; save(); }
+  if (t.dataset.hon && t.dataset.k!=="modelo"){ const a = t.dataset.hon; state.honorarios[a] = {...(state.honorarios[a]||{modelo:"completo"}), [t.dataset.k]:t.value.trim()}; save(); }
 });
 document.addEventListener("change",e=>{
   const t = e.target;
   if (t.id==="finMes"){ finMes = t.value; return render(); }
+  if (t.dataset.hon && t.dataset.k==="modelo"){ const a = t.dataset.hon; state.honorarios[a] = {...(state.honorarios[a]||{}), modelo:t.value}; save(); return render(); }
   if (t.dataset.convLink){ const v = state.conversas.find(x=>x.id===t.dataset.convLink); const [tp, ref] = t.value.split(":");
     v.tipo = tp==="par"?"parceiro":tp==="cli"?"cliente":""; v.ref = ref||""; save(); render(); }
 });

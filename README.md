@@ -20,6 +20,7 @@ Central de comando do escritório para organizar o atendimento feito pelo WhatsA
   - despesas e resultado do mês;
   - exportação em CSV;
   - repasse automático da comissão do parceiro (% definida no cadastro dele) quando o honorário é recebido, com o botão “Paguei e avisar no WhatsApp”.
+- **Contratos e procurações automáticos:** no cliente, “📄 Contrato” gera o contrato (Ad Exitum ou % dos atrasados + salários de benefício) e a procuração ad judicia et extra, já preenchidos. Sai em PDF (pela impressão) ou em Word. Os honorários vêm da tabela por benefício (Ajustes › Contratos e honorários), e os textos dos modelos podem ser editados.
 - **Parceiros (corretores):** clientes de cada parceiro, documentos pendentes e cobrança pelo WhatsApp.
 
 ## Como trazer as conversas do WhatsApp Business (sem nuvem de terceiros)
