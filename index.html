@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central WhatsApp</title>
+<style>
+:root{
+  --bg:#f5f6f4;--surface:#fff;--surface2:#eef1ee;--text:#1b1f1d;--muted:#5d6661;--border:#d9ded9;
+  --accent:#128c4a;--accent-ink:#fff;--warn:#b25e00;--danger:#b3261e;--chip:#e3f2e8;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121614;--surface:#1b201d;--surface2:#232a26;--text:#e7ece9;--muted:#9aa59f;--border:#2f3833;
+  --accent:#3cc47c;--accent-ink:#06140c;--warn:#f0a34a;--danger:#f2786f;--chip:#1f3a2a;}}
+:root[data-theme="dark"]{
+  --bg:#121614;--surface:#1b201d;--surface2:#232a26;--text:#e7ece9;--muted:#9aa59f;--border:#2f3833;
+  --accent:#3cc47c;--accent-ink:#06140c;--warn:#f0a34a;--danger:#f2786f;--chip:#1f3a2a;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0 auto 0 0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.danger{color:var(--danger)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+input,select,textarea{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;width:100%}
+nav.tabs{display:flex;gap:4px;padding:10px 16px 0;flex-wrap:wrap}
+nav.tabs button{border-radius:8px 8px 0 0;border-bottom:none}
+nav.tabs button[aria-selected="true"]{background:var(--surface);font-weight:600}
+main{padding:0 16px 40px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:0 10px 10px 10px;padding:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.toolbar>*{flex:1 1 160px;width:auto;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.stat{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.stat b{display:block;font-size:22px}
+.stat span{color:var(--muted);font-size:13px}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{flex:0 0 250px;background:var(--surface2);border-radius:10px;padding:8px;min-height:120px}
+.col h3{font-size:13px;margin:2px 4px 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.col.over{outline:2px dashed var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin-bottom:8px;cursor:grab}
+.card .name{font-weight:600}
+.card .meta{color:var(--muted);font-size:13px}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:1px 8px;font-size:12px;margin:2px 4px 0 0}
+.due{color:var(--warn);font-weight:600}
+.late{color:var(--danger);font-weight:600}
+.row-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.row-actions button{padding:4px 8px;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:13px;color:var(--muted)}
+.table-wrap{overflow-x:auto}
+dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:0;width:min(640px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:#0007}
+dialog form{padding:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--muted)}
+label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
+.full{grid-column:1/-1}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.jur{background:var(--chip);border-radius:8px;padding:8px 10px;font-size:14px}
+.tpl{border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:10px}
+.tpl textarea{min-height:90px}
+.empty{color:var(--muted);text-align:center;padding:24px}
+.right{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;flex-wrap:wrap}
+pre.preview{white-space:pre-wrap;background:var(--surface2);border-radius:8px;padding:10px;margin:8px 0;font:inherit}
+</style>
+</head>
+<body>
+<header>
+  <h1>Central de Organização do WhatsApp</h1>
+  <button class="primary" id="btnNew">+ Novo contato</button>
+  <button id="btnExport" title="Baixar backup JSON">Backup</button>
+  <button id="btnImport" title="Restaurar backup JSON">Restaurar</button>
+  <button id="btnCsv">Exportar CSV</button>
+  <button id="btnTheme" aria-label="Alternar tema">◐</button>
+  <input type="file" id="fileImport" accept="application/json" hidden>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="board" aria-selected="true">Funil</button>
+  <button role="tab" data-tab="list" aria-selected="false">Lista</button>
+  <button role="tab" data-tab="today" aria-selected="false">Retornos</button>
+  <button role="tab" data-tab="templates" aria-selected="false">Modelos de mensagem</button>
+</nav>
+
+<main>
+  <section class="panel">
+    <div class="stats" id="stats"></div>
+    <div class="toolbar" id="filters">
+      <input id="q" type="search" placeholder="Buscar nome, telefone, cidade, nº do processo, etiqueta…">
+      <select id="fArea"><option value="">Todas as áreas</option></select>
+      <select id="fJur"><option value="">Todas as Seções/Subseções</option></select>
+    </div>
+    <div id="view"></div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h2 id="dlgTitle" style="margin-top:0">Novo contato</h2>
+    <div class="grid2">
+      <label class="full">Nome*<input name="nome" required></label>
+      <label>WhatsApp* (com DDD)<input name="tel" required inputmode="tel" placeholder="(98) 98888-7777"></label>
+      <label>CPF<input name="cpf" inputmode="numeric"></label>
+      <label>Município (MA)<input name="cidade" list="cidades" autocomplete="off"></label>
+      <label>Área / Tipo de demanda<select name="area"></select></label>
+      <div class="full jur" id="jurBox">Informe o município para ver a competência territorial da JF.</div>
+      <label>Etapa<select name="etapa"></select></label>
+      <label>Próximo retorno<input type="date" name="retorno"></label>
+      <label>Nº do processo<input name="processo" placeholder="0000000-00.0000.4.01.3700"></label>
+      <label>Origem<select name="origem">
+        <option>Indicação</option><option>Instagram</option><option>Anúncio</option><option>Grupo de WhatsApp</option><option>Retorno de cliente</option><option>Outro</option>
+      </select></label>
+      <label class="full">Etiquetas (separe por vírgula)<input name="tags" placeholder="urgente, docs pendentes, idoso"></label>
+      <label class="full">Documentos pendentes<textarea name="docs" rows="2" placeholder="RG, comprovante de residência, CNIS, laudos…"></textarea></label>
+      <label class="full">Anotações<textarea name="notas" rows="3"></textarea></label>
+    </div>
+    <div class="right">
+      <button type="button" class="danger" id="btnDel" hidden>Excluir</button>
+      <button value="cancel" formnovalidate>Cancelar</button>
+      <button class="primary" value="save">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgMsg">
+  <form method="dialog">
+    <h2 style="margin-top:0" id="msgTitle">Enviar mensagem</h2>
+    <label>Modelo<select id="msgTpl"></select></label>
+    <label style="margin-top:8px">Mensagem (pode editar antes de enviar)<textarea id="msgText" rows="8"></textarea></label>
+    <div class="right">
+      <button value="cancel">Fechar</button>
+      <button type="button" id="btnCopy">Copiar</button>
+      <button type="button" class="primary" id="btnSend">Abrir no WhatsApp</button>
+    </div>
+  </form>
+</dialog>
+
+<datalist id="cidades"></datalist>
+
+<script>
+"use strict";
+/* ===== Competência territorial da Justiça Federal no Maranhão (TRF1) ===== */
+const JURIS = {
+ "Seção Judiciária do Maranhão (São Luís)": "São Luis, São Luís, Água Doce do Maranhão, Alcântara, Alto Alegre do Pindaré, Amapá do Maranhão, Anajatuba, Anapurus, Apicum-Açu, Araguanã, Araioses, Arame, Arari, Axixá, Bacabeira, Bacuri, Bacurituba, Barra do Corda, Barreirinhas, Bela Vista do Maranhão, Belágua, Bequimão, Bernardo do Mearim, Boa Vista do Gurupi, Bom Jardim, Bom Jesus das Selvas, Brejo, Buriti, Buriticupu, Cachoeira Grande, Cajapió, Cajari, Cândido Mendes, Cantanhede, Capinzal do Norte, Carutapera, Cedral, Central do Maranhão, Centro do Guilherme, Centro Novo do Maranhão, Chapadinha, Coroatá, Cururupu, Dom Pedro, Fernando Falcão, Fortuna, Godofredo Viana, Governador Luiz Rocha, Governador Newton Bello, Governador Nunes Freire, Graça Aranha, Guimarães, Humberto de Campos, Icatu, Igarapé do Meio, Itaipava do Grajaú, Itapecuru Mirim, Jenipapo dos Vieiras, Joselândia, Junco do Maranhão, Lima Campos, Luís Domingues, Magalhães de Almeida, Maracaçumé, Marajá do Sena, Maranhãozinho, Mata Roma, Matinha, Matões do Norte, Milagres do Maranhão, Miranda do Norte, Mirinzal, Monção, Morros, Nina Rodrigues, Nova Olinda do Maranhão, Olinda Nova do Maranhão, Paço do Lumiar, Palmeirândia, Paulino Neves, Pedreiras, Pedro do Rosário, Penalva, Peri Mirim, Pindaré-Mirim, Pinheiro, Pirapemas, Porto Rico do Maranhão, Presidente Dutra, Presidente Juscelino, Presidente Médici, Presidente Sarney, Presidente Vargas, Primeira Cruz, Raposa, Rosário, Santa Filomena do Maranhão, Santa Helena, Santa Inês, Santa Luzia, Santa Luzia do Paruá, Santa Quitéria do Maranhão, Santa Rita, Santana do Maranhão, Santo Amaro do Maranhão, Santo Antônio dos Lopes, São Benedito do Rio Preto, São Bento, São Bernardo, São Domingos do Maranhão, São João Batista, São João do Carú, São José de Ribamar, São José dos Basílios, São Vicente Ferrer, Serrano do Maranhão, Trizidela do Vale, Tufilândia, Tuntum, Turiaçu, Turilândia, Tutóia, Urbano Santos, Vargem Grande, Viana, Vitória do Mearim, Zé Doca",
+ "Subseção Judiciária de Bacabal": "Bacabal, Altamira do Maranhão, Alto Alegre do Maranhão, Bom Lugar, Brejo de Areia, Conceição do Lago-Açu, Esperantinópolis, Igarapé Grande, Lago da Pedra, Lago do Junco, Lago dos Rodrigues, Lago Verde, Lagoa Grande do Maranhão, Olho d'Água das Cunhãs, Paulo Ramos, Peritoró, Pio XII, Poção de Pedras, São Luís Gonzaga do Maranhão, São Mateus do Maranhão, São Raimundo do Doca Bezerra, São Roberto, Satubinha, Vitorino Freire",
+ "Subseção Judiciária de Balsas": "Balsas, Alto Parnaíba, Barão de Grajaú, Benedito Leite, Carolina, Colinas, Feira Nova do Maranhão, Formosa da Serra Negra, Fortaleza dos Nogueiras, Grajaú, Jatobá, Loreto, Mirador, Nova Colinas, Nova Iorque, Paraibano, Pastos Bons, Riachão, Sambaíba, São Domingos do Azeitão, São Félix de Balsas, São João dos Patos, São Pedro dos Crentes, São Raimundo das Mangabeiras, Sucupira do Norte, Tasso Fragoso",
+ "Subseção Judiciária de Caxias": "Caxias, Afonso Cunha, Aldeias Altas, Buriti Bravo, Codó, Coelho Neto, Duque Bacelar, Gonçalves Dias, Governador Archer, Governador Eugênio Barros, Lagoa do Mato, Matões, Parnarama, Passagem Franca, São Francisco do Maranhão, São João do Soter, Senador Alexandre Costa, Sucupira do Riachão, Timbiras, Timon",
+ "Subseção Judiciária de Imperatriz": "Imperatriz, Açailândia, Amarante do Maranhão, Buritirana, Campestre do Maranhão, Cidelândia, Davinópolis, Estreito, Governador Edison Lobão, Itinga do Maranhão, João Lisboa, Lajeado Novo, Montes Altos, Porto Franco, Ribamar Fiquene, São Francisco do Brejão, São João do Paraíso, São Pedro da Água Branca, Senador La Rocque, Sítio Novo, Vila Nova dos Martírios"
+};
+const norm = s => (s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[’'`]/g,"'").replace(/\s+/g," ").trim().toLowerCase();
+const CITY_MAP = new Map(); const CITY_LIST = [];
+for (const [jur, list] of Object.entries(JURIS)) for (const c of list.split(",").map(s=>s.trim())) {
+  if (!CITY_MAP.has(norm(c))) { CITY_MAP.set(norm(c), jur); if (c !== "São Luis") CITY_LIST.push(c); }
+}
+CITY_LIST.sort((a,b)=>a.localeCompare(b,"pt-BR"));
+const jurOf = city => CITY_MAP.get(norm(city)) || "";
+const varaOf = jur => !jur ? "" : jur.startsWith("Seção") ? "Seção Judiciária do Maranhão" : jur;
+
+/* ===== Configuração ===== */
+const ETAPAS = ["Novo contato","Triagem","Aguardando documentos","Em análise","Requerimento administrativo","Ação ajuizada","Aguardando perícia/audiência","Concluído"];
+const AREAS = ["Previdenciário – Aposentadoria","Previdenciário – BPC/LOAS","Previdenciário – Auxílio-doença/Incapacidade","Previdenciário – Pensão por morte","Previdenciário – Salário-maternidade","Revisão de benefício","Servidor público federal","FGTS / Caixa","Saúde (União)","Outro"];
+const DEFAULT_TPLS = [
+ {nome:"Boas-vindas", texto:"Olá, {primeiro_nome}! Tudo bem? Aqui é do escritório. Recebemos seu contato e vamos te ajudar com sua demanda de {area}. Pode me contar brevemente a sua situação?"},
+ {nome:"Pedido de documentos", texto:"Olá, {primeiro_nome}! Para darmos andamento ao seu caso, precisamos dos seguintes documentos:\n{docs}\n\nPode enviar fotos legíveis por aqui mesmo. Obrigado!"},
+ {nome:"Ação ajuizada", texto:"Olá, {primeiro_nome}! Informamos que sua ação foi ajuizada na Justiça Federal – {vara}, processo nº {processo}. Vamos te mantendo informado(a) por aqui."},
+ {nome:"Lembrete de perícia/audiência", texto:"Olá, {primeiro_nome}! Lembrete: sua perícia/audiência está marcada para {retorno}. Leve documento com foto e todos os laudos e exames médicos. Qualquer dúvida, estamos à disposição."},
+ {nome:"Retorno / acompanhamento", texto:"Olá, {primeiro_nome}! Passando para dar um retorno sobre o seu caso. Alguma novidade por aí? Conseguiu separar os documentos?"}
+];
+
+/* ===== Armazenamento ===== */
+const KEY = "central-whatsapp-v1";
+let state = {contatos:[], modelos:DEFAULT_TPLS.slice()};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.contatos)) state = {contatos:s.contatos, modelos:Array.isArray(s.modelos)&&s.modelos.length?s.modelos:DEFAULT_TPLS.slice()}; } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} };
+let tab = "board"; try { tab = localStorage.getItem(KEY+"-tab") || "board"; } catch(e){}
+
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const digits = s => (s||"").replace(/\D/g,"");
+const waNumber = t => { let d = digits(t); if (d.length===10||d.length===11) d = "55"+d; return d; };
+const fmtTel = t => { const d = digits(t).replace(/^55(?=\d{10,11}$)/,""); return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:t; };
+const today = () => { const d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtDate = s => s ? s.split("-").reverse().join("/") : "";
+const dueClass = r => !r ? "" : r < today() ? "late" : r === today() ? "due" : "";
+
+/* ===== Filtros ===== */
+$("#fArea").insertAdjacentHTML("beforeend", AREAS.map(a=>`<option>${esc(a)}</option>`).join(""));
+$("#fJur").insertAdjacentHTML("beforeend", Object.keys(JURIS).map(a=>`<option>${esc(a)}</option>`).join("")+`<option value="__none">Sem município / fora do MA</option>`);
+$("#cidades").innerHTML = CITY_LIST.map(c=>`<option value="${esc(c)}">`).join("");
+["q","fArea","fJur"].forEach(id => $("#"+id).addEventListener("input", render));
+
+function filtered(){
+  const q = norm($("#q").value), a = $("#fArea").value, j = $("#fJur").value;
+  return state.contatos.filter(c => {
+    if (a && c.area !== a) return false;
+    const cj = jurOf(c.cidade);
+    if (j === "__none" ? cj : j && cj !== j) return false;
+    if (!q) return true;
+    return norm([c.nome,c.tel,digits(c.tel),c.cpf,c.cidade,c.processo,(c.tags||[]).join(" "),c.notas,c.area,c.etapa].join(" ")).includes(q);
+  });
+}
+
+/* ===== Render ===== */
+function stats(){
+  const all = state.contatos, t = today();
+  const s = [
+    ["Contatos", all.length],
+    ["Em andamento", all.filter(c=>c.etapa!=="Concluído").length],
+    ["Retornos hoje", all.filter(c=>c.retorno===t).length],
+    ["Retornos atrasados", all.filter(c=>c.retorno && c.retorno<t && c.etapa!=="Concluído").length],
+    ["Aguardando docs", all.filter(c=>c.etapa==="Aguardando documentos").length],
+  ];
+  $("#stats").innerHTML = s.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+function cardHTML(c){
+  const jur = jurOf(c.cidade), dc = dueClass(c.retorno);
+  return `<div class="card" draggable="true" data-id="${c.id}">
+    <div class="name">${esc(c.nome)}</div>
+    <div class="meta">${esc(fmtTel(c.tel))}${c.cidade?" · "+esc(c.cidade):""}</div>
+    ${c.area?`<div class="meta">${esc(c.area)}</div>`:""}
+    ${jur?`<div class="meta">⚖ ${esc(jur.replace("Subseção Judiciária de","SSJ").replace("Seção Judiciária do Maranhão","SJMA"))}</div>`:""}
+    ${c.retorno?`<div class="meta ${dc}">↻ Retorno: ${fmtDate(c.retorno)}</div>`:""}
+    <div>${(c.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
+    ${actions(c)}</div>`;
+}
+const actions = c => `<div class="row-actions">
+  <button data-act="msg" data-id="${c.id}">💬 Mensagem</button>
+  <button data-act="wa" data-id="${c.id}">Abrir conversa</button>
+  <button data-act="edit" data-id="${c.id}">Editar</button></div>`;
+
+function render(){
+  stats();
+  document.querySelectorAll("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===tab));
+  $("#filters").hidden = tab==="templates";
+  $("#stats").hidden = tab==="templates";
+  const v = $("#view"), list = filtered();
+  if (tab==="board"){
+    v.innerHTML = `<div class="board">${ETAPAS.map(e=>{
+      const items = list.filter(c=>c.etapa===e);
+      return `<div class="col" data-etapa="${esc(e)}"><h3>${esc(e)} (${items.length})</h3>${items.map(cardHTML).join("")||""}</div>`;
+    }).join("")}</div>${state.contatos.length?"":`<p class="empty">Nenhum contato ainda. Clique em “+ Novo contato”.</p>`}`;
+    bindDnD();
+  } else if (tab==="list" || tab==="today"){
+    let rows = list;
+    if (tab==="today") rows = list.filter(c=>c.retorno && c.retorno<=today() && c.etapa!=="Concluído").sort((a,b)=>a.retorno.localeCompare(b.retorno));
+    else rows = rows.slice().sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
+    v.innerHTML = rows.length ? `<div class="table-wrap"><table><thead><tr><th>Nome</th><th>WhatsApp</th><th>Município / JF</th><th>Área</th><th>Etapa</th><th>Retorno</th><th></th></tr></thead><tbody>${
+      rows.map(c=>`<tr><td><b>${esc(c.nome)}</b>${c.processo?`<div class="hint">${esc(c.processo)}</div>`:""}</td><td>${esc(fmtTel(c.tel))}</td>
+      <td>${esc(c.cidade||"—")}<div class="hint">${esc(jurOf(c.cidade)||"")}</div></td><td>${esc(c.area||"")}</td><td>${esc(c.etapa)}</td>
+      <td class="${dueClass(c.retorno)}">${fmtDate(c.retorno)}</td><td>${actions(c)}</td></tr>`).join("")}</tbody></table></div>`
+      : `<p class="empty">${tab==="today"?"Nenhum retorno pendente para hoje. 🎉":"Nenhum contato encontrado."}</p>`;
+  } else {
+    v.innerHTML = `<p class="hint">Variáveis disponíveis: {nome} {primeiro_nome} {cidade} {vara} {area} {processo} {docs} {retorno} {etapa}</p>
+      ${state.modelos.map((m,i)=>`<div class="tpl"><input data-tpl-name="${i}" value="${esc(m.nome)}" aria-label="Nome do modelo">
+      <textarea data-tpl-text="${i}" aria-label="Texto do modelo" style="margin-top:6px">${esc(m.texto)}</textarea>
+      <div class="row-actions"><button class="danger" data-tpl-del="${i}">Remover</button></div></div>`).join("")}
+      <div class="row-actions"><button class="primary" id="tplAdd">+ Novo modelo</button><button id="tplReset">Restaurar modelos padrão</button></div>`;
+  }
+}
+
+/* ===== Arrastar entre etapas ===== */
+function bindDnD(){
+  document.querySelectorAll(".card").forEach(el=>el.addEventListener("dragstart",e=>e.dataTransfer.setData("text/plain",el.dataset.id)));
+  document.querySelectorAll(".col").forEach(col=>{
+    col.addEventListener("dragover",e=>{e.preventDefault();col.classList.add("over");});
+    col.addEventListener("dragleave",()=>col.classList.remove("over"));
+    col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("over");
+      const c = state.contatos.find(x=>x.id===e.dataTransfer.getData("text/plain"));
+      if (c){ c.etapa = col.dataset.etapa; c.atualizado = Date.now(); save(); render(); }});
+  });
+}
+
+/* ===== Formulário de contato ===== */
+const frm = $("#frm"), dlg = $("#dlg"); let editing = null;
+frm.area.innerHTML = AREAS.map(a=>`<option>${esc(a)}</option>`).join("");
+frm.etapa.innerHTML = ETAPAS.map(a=>`<option>${esc(a)}</option>`).join("");
+function updJur(){
+  const city = frm.cidade.value, jur = jurOf(city);
+  $("#jurBox").innerHTML = !city ? "Informe o município para ver a competência territorial da JF."
+    : jur ? `⚖ Competência territorial: <b>${esc(jur)}</b>` : `Município não encontrado na lista da JF-MA. Confira a grafia.`;
+}
+frm.cidade.addEventListener("input", updJur);
+function openForm(c){
+  editing = c||null; frm.reset();
+  $("#dlgTitle").textContent = c?"Editar contato":"Novo contato";
+  $("#btnDel").hidden = !c;
+  if (c) for (const k of ["nome","tel","cpf","cidade","area","etapa","retorno","processo","origem","docs","notas"]) frm[k].value = c[k]||"";
+  if (c) frm.tags.value = (c.tags||[]).join(", ");
+  updJur(); dlg.showModal();
+}
+dlg.addEventListener("close",()=>{
+  if (dlg.returnValue!=="save") return;
+  const d = Object.fromEntries(new FormData(frm));
+  d.tags = d.tags.split(",").map(s=>s.trim()).filter(Boolean);
+  const canon = CITY_LIST.find(c=>norm(c)===norm(d.cidade)); if (canon) d.cidade = canon;
+  if (editing) Object.assign(editing, d, {atualizado:Date.now()});
+  else state.contatos.push({id:uid(), criado:Date.now(), ...d});
+  save(); render();
+});
+$("#btnDel").addEventListener("click",()=>{
+  if (editing && confirm(`Excluir ${editing.nome}?`)){ state.contatos = state.contatos.filter(c=>c!==editing); save(); dlg.close("cancel"); render(); }
+});
+$("#btnNew").addEventListener("click",()=>openForm());
+
+/* ===== Mensagens ===== */
+let msgFor = null;
+function fill(tpl, c){
+  const jur = jurOf(c.cidade);
+  const vars = {nome:c.nome, primeiro_nome:(c.nome||"").split(" ")[0], cidade:c.cidade, vara:varaOf(jur)||"(competência não identificada)",
+    area:c.area, processo:c.processo||"(a informar)", docs:(c.docs||"").split(/\n|,|;/).map(s=>s.trim()).filter(Boolean).map(s=>"• "+s).join("\n")||"(documentos a definir)",
+    retorno:fmtDate(c.retorno)||"(data a confirmar)", etapa:c.etapa};
+  return tpl.replace(/\{(\w+)\}/g,(m,k)=>k in vars ? (vars[k]||"") : m);
+}
+function openMsg(c){
+  msgFor = c; $("#msgTitle").textContent = "Mensagem para "+c.nome;
+  $("#msgTpl").innerHTML = state.modelos.map((m,i)=>`<option value="${i}">${esc(m.nome)}</option>`).join("");
+  $("#msgText").value = state.modelos[0] ? fill(state.modelos[0].texto,c) : "";
+  $("#dlgMsg").showModal();
+}
+$("#msgTpl").addEventListener("change",e=>{ $("#msgText").value = fill(state.modelos[e.target.value].texto, msgFor); });
+const openWA = (c, text) => window.open(`https://wa.me/${waNumber(c.tel)}${text?"?text="+encodeURIComponent(text):""}`,"_blank","noopener");
+$("#btnSend").addEventListener("click",()=>{ openWA(msgFor, $("#msgText").value); msgFor.ultimoContato = Date.now(); save(); });
+$("#btnCopy").addEventListener("click",async()=>{ try{ await navigator.clipboard.writeText($("#msgText").value); $("#btnCopy").textContent="Copiado ✓"; setTimeout(()=>$("#btnCopy").textContent="Copiar",1500);}catch(e){ $("#msgText").select(); } });
+
+/* ===== Eventos gerais ===== */
+document.addEventListener("click",e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.tab){ tab = b.dataset.tab; try{localStorage.setItem(KEY+"-tab",tab);}catch(_){} render(); return; }
+  const c = b.dataset.id && state.contatos.find(x=>x.id===b.dataset.id);
+  if (b.dataset.act==="edit") openForm(c);
+  if (b.dataset.act==="msg") openMsg(c);
+  if (b.dataset.act==="wa") openWA(c);
+  if (b.dataset.tplDel!==undefined && confirm("Remover este modelo?")){ state.modelos.splice(+b.dataset.tplDel,1); save(); render(); }
+  if (b.id==="tplAdd"){ state.modelos.push({nome:"Novo modelo",texto:"Olá, {primeiro_nome}! "}); save(); render(); }
+  if (b.id==="tplReset" && confirm("Substituir seus modelos pelos modelos padrão?")){ state.modelos = DEFAULT_TPLS.slice(); save(); render(); }
+});
+document.addEventListener("input",e=>{
+  const t = e.target;
+  if (t.dataset.tplName!==undefined){ state.modelos[t.dataset.tplName].nome = t.value; save(); }
+  if (t.dataset.tplText!==undefined){ state.modelos[t.dataset.tplText].texto = t.value; save(); }
+});
+
+/* ===== Backup / CSV ===== */
+function download(name, text, type){ const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text],{type})); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+$("#btnExport").addEventListener("click",()=>download(`central-whatsapp-backup-${today()}.json`, JSON.stringify(state,null,2), "application/json"));
+$("#btnImport").addEventListener("click",()=>$("#fileImport").click());
+$("#fileImport").addEventListener("change",async e=>{
+  const f = e.target.files[0]; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.contatos)) throw 0;
+    if (confirm(`Restaurar ${d.contatos.length} contato(s)? Os dados atuais serão substituídos.`)){ state = {contatos:d.contatos, modelos:d.modelos?.length?d.modelos:DEFAULT_TPLS.slice()}; save(); render(); }
+  } catch(_){ alert("Arquivo de backup inválido."); }
+  e.target.value = "";
+});
+$("#btnCsv").addEventListener("click",()=>{
+  const cols = ["nome","tel","cpf","cidade","jf","area","etapa","retorno","processo","origem","tags","docs","notas"];
+  const q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const lines = [cols.join(";"), ...state.contatos.map(c=>cols.map(k=>q(k==="jf"?jurOf(c.cidade):k==="tags"?(c.tags||[]).join(", "):k==="retorno"?fmtDate(c.retorno):c[k])).join(";"))];
+  download(`contatos-${today()}.csv`, "﻿"+lines.join("\r\n"), "text/csv");
+});
+
+/* ===== Tema ===== */
+let theme = null; try{ theme = localStorage.getItem(KEY+"-theme"); }catch(_){}
+if (theme) document.documentElement.dataset.theme = theme;
+$("#btnTheme").addEventListener("click",()=>{
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.documentElement.dataset.theme = dark?"light":"dark";
+  try{ localStorage.setItem(KEY+"-theme", document.documentElement.dataset.theme); }catch(_){}
+});
+
+render();
+</script>
+</body>
+</html>
