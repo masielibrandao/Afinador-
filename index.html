@@ -230,6 +230,7 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
       <label>E-mail<input name="email" type="email"></label>
       <label>Cidade / Região de atuação<input name="regiao"></label>
       <label>Chave PIX / dados para repasse<input name="pix"></label>
+      <label>Comissão do parceiro (% dos honorários recebidos)<input name="comissao" inputmode="decimal" placeholder="Ex.: 20"></label>
       <label class="full">Anotações<textarea name="notas" rows="3"></textarea></label>
     </div>
     <div class="right">
@@ -311,6 +312,28 @@ label>input,label>select,label>textarea{margin-top:3px;color:var(--text)}
   </form>
 </dialog>
 
+<dialog id="dlgLan">
+  <form method="dialog" id="frmLan">
+    <h2 id="lanTitle" style="margin-top:0">Novo lançamento</h2>
+    <div class="grid2">
+      <label>Tipo<select name="tipo"><option value="honorario">Honorário (entrada)</option><option value="repasse">Repasse ao parceiro</option><option value="despesa">Despesa (custas, perícia, deslocamento…)</option></select></label>
+      <label>Cliente<select name="clienteId"></select></label>
+      <label id="lanCorWrap">Parceiro<select name="corretorId"></select></label>
+      <label>Valor (R$)*<input name="valor" inputmode="decimal" required placeholder="1.500,00"></label>
+      <label><span id="lanDataLbl">Vencimento</span>*<input type="date" name="data" required></label>
+      <label id="lanParcWrap">Nº de parcelas (mensais)<input type="number" name="parcelas" min="1" max="60" value="1"></label>
+      <label class="full">Descrição<input name="descricao" placeholder="Ex.: Honorários contratuais – 30% dos atrasados"></label>
+      <label class="full" style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox" name="pago" style="width:auto"> <span id="lanPagoLbl">Já foi recebido</span></label>
+    </div>
+    <p class="hint" id="lanHint"></p>
+    <div class="right">
+      <button type="button" class="danger" id="btnLanDel" hidden>Excluir</button>
+      <button value="cancel" formnovalidate>Cancelar</button>
+      <button class="primary" value="save">Salvar</button>
+    </div>
+  </form>
+</dialog>
+
 <datalist id="cidades"></datalist>
 <datalist id="docSug"></datalist>
 
@@ -386,7 +409,7 @@ const KEY = "central-whatsapp-v1";
 let state = {}; try { state = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(_){ state = {}; }
 function migrate(){
   const s = state;
-  for (const k of ["contatos","corretores","conversas","promessas","agenda"]) if (!Array.isArray(s[k])) s[k] = [];
+  for (const k of ["contatos","corretores","conversas","promessas","agenda","lancamentos"]) if (!Array.isArray(s[k])) s[k] = [];
   if (!Array.isArray(s.modelos) || !s.modelos.length) s.modelos = DEFAULT_TPLS.slice();
   if (!s.config || typeof s.config!=="object") s.config = {};
   if (!s.importados || typeof s.importados!=="object") s.importados = {};
@@ -611,6 +634,7 @@ function counts(){
     anex: state.conversas.reduce((n,v)=>n+Object.values(v.anexos).filter(a=>a.status==="novo").length, 0),
     docs: state.contatos.reduce((n,c)=>n+docStats(c).pend, 0),
     agHoje: state.agenda.filter(e=>!e.feito && e.data===t).length,
+    fin: state.lancamentos.filter(l=>l.tipo==="honorario" && !l.pago && l.data<=t).length,
     ret: state.contatos.filter(c=>c.retorno && c.retorno<=t && c.etapa!=="Concluído").length,
   };
 }
@@ -619,7 +643,7 @@ function counts(){
 const NAV = [
   ["Visão geral", [["inicio","🏠","Início"]]],
   ["WhatsApp", [["responder","💬","Para responder","resp"],["prometi","🤝","O que prometi","prom"],["anexos","📎","Anexos para organizar","anex"],["conversas","🗂️","Conversas importadas"]]],
-  ["Escritório", [["funil","📋","Funil de clientes"],["clientes","👥","Clientes"],["documentos","📁","Documentos","docs"],["agenda","📅","Agenda e retornos","agHoje"]]],
+  ["Escritório", [["funil","📋","Funil de clientes"],["clientes","👥","Clientes"],["documentos","📁","Documentos","docs"],["agenda","📅","Agenda e retornos","agHoje"],["financeiro","💰","Financeiro","fin"]]],
   ["Parceiros", [["parceiros","🧑‍💼","Parceiros (corretores)"]]],
   ["Ajustes", [["modelos","✉️","Modelos de mensagem"],["config","⚙️","Configurações e pasta"]]],
 ];
@@ -663,6 +687,7 @@ const cliActions = c => `<div class="row-actions">
   <button type="button" data-act="msg" data-id="${c.id}">💬 Mensagem</button>
   <button type="button" data-act="docs" data-id="${c.id}">📁 Documentos</button>
   ${c.tel?`<button type="button" data-act="wa" data-id="${c.id}">Abrir conversa</button>`:""}
+  <button type="button" data-act="lan-cli" data-id="${c.id}">💰 Lançar</button>
   <button type="button" data-act="edit" data-id="${c.id}">Editar</button></div>`;
 function cardHTML(c){
   const jur = jurOf(c.cidade), k = corOf(c);
@@ -674,6 +699,7 @@ function cardHTML(c){
     ${jur?`<div class="meta">⚖ JF: ${esc(jurShort(jur))}</div>`:""}
     <div class="meta">📁 ${progress(c)}</div>
     ${c.retorno?`<div class="meta ${dueClass(c.retorno)}">↻ Retorno: ${fmtDate(c.retorno)}</div>`:""}
+    ${finCli(c)}
     <div>${(c.tags||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join("")}</div>
     ${cliActions(c)}</div>`;
 }
@@ -682,7 +708,7 @@ let triItems = [];
 const VIEWS = {
   inicio(k){
     const hr = new Date().getHours(), sauda = hr<12?"Bom dia":hr<18?"Boa tarde":"Boa noite";
-    const itens = [["responder","Responder",k.resp],["prometi","Prometi",k.prom],["anexos","Anexos",k.anex],["agenda","Agenda hoje",k.agHoje],["agenda","Retornos",k.ret],["documentos","Docs pendentes",k.docs]];
+    const itens = [["responder","Responder",k.resp],["prometi","Prometi",k.prom],["anexos","Anexos",k.anex],["agenda","Agenda hoje",k.agHoje],["agenda","Retornos",k.ret],["documentos","Docs pendentes",k.docs],["financeiro","Cobranças vencidas",k.fin]];
     const emdia = itens.filter(i=>!i[2]).length, next = itens.find(i=>i[2]);
     const leitura = state.config.ultimaLeitura ? `Última leitura do WhatsApp: ${fmtDT(state.config.ultimaLeitura)} (${ago(state.config.ultimaLeitura)})` : "Nenhuma conversa importada ainda";
     const cors = sortedCors();
@@ -703,6 +729,7 @@ const VIEWS = {
         ${cardI("anexos","📎","Anexos do WhatsApp",`${k.anex} para organizar`,"Fotos e PDFs recebidos")}
         ${cardI("agenda","📅","Agenda",`${k.agHoje} compromisso(s) hoje`,"Perícias, audiências, prazos")}
         ${cardI("agenda","↻","Retornos",`${k.ret} para hoje/atrasados`,"Clientes para dar retorno")}
+        ${cardI("financeiro","💰","Financeiro",`${brl(finResumo().aReceber)} a receber`,`${brl(finResumo().repPend)} de repasses pendentes`)}
         ${cardI("funil","👥","Clientes",`${state.contatos.filter(c=>c.etapa!=="Concluído").length} em andamento`,`${state.contatos.length} no total`)}
       </div>
       <h3 class="sec">Parceiros</h3>
@@ -820,10 +847,10 @@ const VIEWS = {
     const q = norm($("#q").value);
     const cors = sortedCors().filter(k=>!q || norm([k.nome,k.tel,k.email,k.regiao].join(" ")).includes(q));
     return `<div class="vh"><h2>Parceiros (corretores)</h2><button type="button" class="primary" data-act="cor-new">+ Novo parceiro</button></div>` +
-      (cors.length ? `<div class="panel table-wrap"><table><thead><tr><th>Parceiro</th><th>WhatsApp</th><th>Região</th><th>Clientes</th><th>Docs pendentes</th><th></th></tr></thead><tbody>${
+      (cors.length ? `<div class="panel table-wrap"><table><thead><tr><th>Parceiro</th><th>WhatsApp</th><th>Região</th><th>Clientes</th><th>Docs pendentes</th><th>Repasse pendente</th><th></th></tr></thead><tbody>${
         cors.map(k=>{ const cls = state.contatos.filter(c=>c.corretorId===k.id), pend = cls.reduce((n,c)=>n+docStats(c).pend,0);
           return `<tr><td><b>${esc(k.nome)}</b>${k.email?`<div class="hint">${esc(k.email)}</div>`:""}${!k.tel?`<div class="hint due">Cadastre o WhatsApp para poder cobrar</div>`:""}</td><td>${esc(fmtTel(k.tel))}</td><td>${esc(k.regiao||"")}</td>
-          <td>${cls.length} (${cls.filter(c=>c.etapa!=="Concluído").length} em andamento)</td><td class="${pend?"due":""}">${pend}</td>
+          <td>${cls.length} (${cls.filter(c=>c.etapa!=="Concluído").length} em andamento)</td><td class="${pend?"due":""}">${pend}</td><td>${repPendCor(k.id)?`<span class="due">${brl(repPendCor(k.id))}</span>`:"—"}${k.comissao?`<div class="hint">${esc(k.comissao)}% de comissão</div>`:""}</td>
           <td><div class="row-actions"><button type="button" data-cor-docs="${k.id}">📁 Documentos</button>
             ${k.tel?`<button type="button" data-cor-wa="${k.id}">Abrir conversa</button>`:""}
             ${pend&&k.tel?`<button type="button" class="wa" data-cor-cobrar="${k.id}">Cobrar pendências</button>`:""}
@@ -858,6 +885,122 @@ const VIEWS = {
         <div class="row-actions"><button type="button" data-act="backup">⬇ Baixar backup</button><button type="button" data-act="restore">⬆ Restaurar backup</button><button type="button" data-act="csv">Exportar planilha (CSV)</button></div></div>`;
   },
 };
+VIEWS.financeiro = function(){
+  const t = today(), mes = finMes || t.slice(0,7), L = state.lancamentos;
+  const noMes = l => ((l.pago ? l.dataPag : l.data) || "").slice(0,7) === mes;
+  const soma = arr => arr.reduce((n,l)=>n+(+l.valor||0), 0);
+  const recebido = soma(L.filter(l=>l.tipo==="honorario" && l.pago && noMes(l)));
+  const repPagos = soma(L.filter(l=>l.tipo==="repasse" && l.pago && noMes(l)));
+  const despesas = soma(L.filter(l=>l.tipo==="despesa" && noMes(l)));
+  const r = finResumo();
+  const aReceber = L.filter(l=>l.tipo==="honorario" && !l.pago).sort((a,b)=>a.data.localeCompare(b.data));
+  const repGrupos = sortedCors().map(k=>({k, itens:L.filter(l=>l.tipo==="repasse" && !l.pago && l.corretorId===k.id)})).filter(g=>g.itens.length);
+  const doMes = L.filter(noMes).sort((a,b)=>((a.pago?a.dataPag:a.data)||"").localeCompare((b.pago?b.dataPag:b.data)||""));
+  const nomeCli = id => cliById(id)?.nome || "", nomeCor = id => corById(id)?.nome || "";
+  const TIPO = {honorario:"Honorário", repasse:"Repasse", despesa:"Despesa"};
+  const mesNome = new Date(mes+"-02").toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
+  return `<div class="vh"><h2>Financeiro</h2><div class="row-actions"><input type="month" id="finMes" value="${mes}" aria-label="Mês" style="width:auto"><button type="button" class="primary" data-act="lan-new">+ Novo lançamento</button><button type="button" data-act="lan-csv">Exportar (CSV)</button></div></div>
+    <div class="cards">
+      <div class="card-i"><div class="eyebrow">Recebido em ${mesNome}</div><b>${brl(recebido)}</b><span class="hint">Honorários que entraram</span></div>
+      <div class="card-i"><div class="eyebrow">A receber</div><b>${brl(r.aReceber)}</b><span class="hint ${r.vencido?"late":""}">${r.vencido?brl(r.vencido)+" vencido(s)":"Nada vencido"}</span></div>
+      <div class="card-i"><div class="eyebrow">Repasses pendentes</div><b>${brl(r.repPend)}</b><span class="hint">Comissões a pagar aos parceiros</span></div>
+      <div class="card-i"><div class="eyebrow">Despesas do mês</div><b>${brl(despesas)}</b><span class="hint">Custas, perícias, deslocamentos</span></div>
+      <div class="card-i"><div class="eyebrow">Resultado do mês</div><b class="${recebido-repPagos-despesas<0?"late":""}">${brl(recebido-repPagos-despesas)}</b><span class="hint">Recebido − repasses pagos − despesas</span></div>
+    </div>
+    <h3 class="sec">Honorários a receber</h3><div class="panel">${aReceber.length ? aReceber.map(l=>{ const c = cliById(l.clienteId);
+      return `<div class="item"><div class="item-main"><b class="${l.data<t?"late":l.data===t?"due":""}">${brl(l.valor)}</b> · venc. ${fmtDate(l.data)}${l.data<t?" (vencido)":""}<div>${esc(nomeCli(l.clienteId))}${l.descricao?` <span class="hint">· ${esc(l.descricao)}</span>`:""}</div></div>
+        <div class="row-actions">${c&&c.tel&&l.data<=t?`<button type="button" class="wa" data-lan-cobrar="${l.id}">Cobrar cliente</button>`:""}<button type="button" data-lan-edit="${l.id}">Editar</button><button type="button" class="primary" data-lan-pagar="${l.id}">✓ Recebido</button></div></div>`; }).join("")
+      : `<p class="empty">Nenhum honorário a receber. Use “+ Novo lançamento” ou o botão “💰 Lançar” no cliente.</p>`}</div>
+    <h3 class="sec">Repasses pendentes aos parceiros</h3>${repGrupos.length ? repGrupos.map(g=>`<div class="group"><div class="group-h"><h3>🧑‍💼 ${esc(g.k.nome)}</h3><span class="hint">${g.itens.length} repasse(s) · <b>${brl(soma(g.itens))}</b>${g.k.pix?` · PIX: ${esc(g.k.pix)}`:""}</span>
+        <button type="button" class="primary" data-rep-pagar="${g.k.id}">✓ Paguei${g.k.tel?" e avisar no WhatsApp":""}</button></div>
+        ${g.itens.map(l=>`<div class="cli"><div class="cli-name">${esc(l.descricao||nomeCli(l.clienteId))}<div class="hint">${fmtDate(l.data)}</div></div><b>${brl(l.valor)}</b><div class="row-actions"><button type="button" data-lan-edit="${l.id}">Editar</button><button type="button" data-lan-pagar="${l.id}">✓ Pago</button></div></div>`).join("")}</div>`).join("")
+      : `<div class="panel"><p class="empty">Nenhum repasse pendente. Cadastre a % de comissão no parceiro e o repasse é criado sozinho quando o honorário é recebido.</p></div>`}
+    <h3 class="sec">Lançamentos de ${mesNome}</h3><div class="panel table-wrap">${doMes.length ? `<table><thead><tr><th>Data</th><th>Tipo</th><th>Cliente / Parceiro</th><th>Descrição</th><th>Valor</th><th>Situação</th><th></th></tr></thead><tbody>${doMes.map(l=>`<tr>
+        <td>${fmtDate(l.pago?l.dataPag:l.data)}</td><td>${TIPO[l.tipo]}</td><td>${esc(nomeCli(l.clienteId))}${l.corretorId&&l.tipo==="repasse"?`<div class="hint">${esc(nomeCor(l.corretorId))}</div>`:""}</td>
+        <td>${esc(l.descricao||"")}</td><td style="white-space:nowrap" class="${l.tipo==="honorario"?"":"hint"}">${l.tipo==="honorario"?"":"− "}${brl(l.valor)}</td>
+        <td>${l.pago?`<span style="color:var(--ok)">${l.tipo==="honorario"?"Recebido":"Pago"}</span>`:`<span class="${l.data<t?"late":"due"}">${l.data<t?"Vencido":"Pendente"}</span>`}</td>
+        <td><button type="button" data-lan-edit="${l.id}">Editar</button></td></tr>`).join("")}</tbody></table>` : `<p class="empty">Nenhum lançamento neste mês.</p>`}</div>`;
+};
+let finMes = "";
+const brl = n => (+n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const parseBRL = v => { let x = String(v??"").replace(/[^\d,.-]/g,""); if (x.includes(",")) x = x.replace(/\./g,"").replace(",","."); return Math.round((parseFloat(x)||0)*100)/100; };
+const pctOf = k => parseBRL(k?.comissao);
+function addMonths(iso, n){ const [y,m,d] = iso.split("-").map(Number); const last = new Date(y, m-1+n+1, 0).getDate(); return isoDay(new Date(y, m-1+n, Math.min(d,last))); }
+function finResumo(){
+  const L = state.lancamentos, t = today(), s = arr => arr.reduce((n,l)=>n+(+l.valor||0),0);
+  const pend = L.filter(l=>l.tipo==="honorario" && !l.pago);
+  return {aReceber:s(pend), vencido:s(pend.filter(l=>l.data<t)), repPend:s(L.filter(l=>l.tipo==="repasse" && !l.pago))};
+}
+const repPendCor = id => state.lancamentos.filter(l=>l.tipo==="repasse" && !l.pago && l.corretorId===id).reduce((n,l)=>n+(+l.valor||0),0);
+function finCli(c){
+  const L = state.lancamentos.filter(l=>l.clienteId===c.id && l.tipo==="honorario"); if (!L.length) return "";
+  const rec = L.filter(l=>l.pago).reduce((n,l)=>n+l.valor,0), pend = L.filter(l=>!l.pago), venc = pend.some(l=>l.data<today());
+  return `<div class="meta">💰 ${brl(rec)} recebido${pend.length?` · <span class="${venc?"late":""}">${brl(pend.reduce((n,l)=>n+l.valor,0))} a receber</span>`:""}</div>`;
+}
+function receber(l){
+  l.pago = true; l.dataPag = l.dataPag || today();
+  if (l.tipo!=="honorario") return;
+  const c = cliById(l.clienteId), k = corOf(c), pct = pctOf(k);
+  if (k && pct>0 && !state.lancamentos.some(x=>x.origem===l.id)){
+    state.lancamentos.push({id:uid(), tipo:"repasse", clienteId:c.id, corretorId:k.id, valor:Math.round(l.valor*pct)/100,
+      descricao:`Comissão ${pct}% – ${c.nome}`, data:today(), pago:false, origem:l.id});
+    toast(`Repasse de ${brl(Math.round(l.valor*pct)/100)} para ${k.nome} criado.`);
+  }
+}
+const frmLan = $("#frmLan"), dlgLan = $("#dlgLan"); let editingLan = null;
+function lanUI(){
+  const tp = frmLan.tipo.value, novo = !editingLan;
+  $("#lanCorWrap").hidden = tp!=="repasse";
+  $("#lanParcWrap").hidden = !(novo && tp==="honorario");
+  $("#lanDataLbl").textContent = tp==="honorario" ? "Vencimento" : "Data";
+  $("#lanPagoLbl").textContent = tp==="honorario" ? "Já foi recebido" : "Já foi pago";
+  const c = cliById(frmLan.clienteId.value), k = corOf(c);
+  if (tp==="repasse" && k && !frmLan.corretorId.value) frmLan.corretorId.value = k.id;
+  $("#lanHint").textContent = tp==="honorario" && k && pctOf(k) ? `Ao marcar como recebido, um repasse de ${pctOf(k)}% para ${k.nome} será criado automaticamente.`
+    : tp==="honorario" && (+frmLan.parcelas.value||1)>1 ? `Serão criadas ${frmLan.parcelas.value} parcelas mensais com esse valor cada.` : "";
+}
+["change","input"].forEach(ev=>frmLan.addEventListener(ev, e=>{ if (["tipo","clienteId","parcelas"].includes(e.target.name)) lanUI(); }));
+function openLan(l, preset){
+  editingLan = l||null; frmLan.reset();
+  frmLan.clienteId.innerHTML = `<option value="">— Sem cliente —</option>` + sortedClis().map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join("");
+  frmLan.corretorId.innerHTML = `<option value="">— Escolha —</option>` + sortedCors().map(k=>`<option value="${k.id}">${esc(k.nome)}</option>`).join("");
+  $("#lanTitle").textContent = l ? "Editar lançamento" : "Novo lançamento"; $("#btnLanDel").hidden = !l;
+  const src = l || {tipo:"honorario", data:today(), ...(preset||{})};
+  for (const f of ["tipo","clienteId","corretorId","descricao","data"]) frmLan[f].value = src[f]||"";
+  frmLan.valor.value = src.valor ? String(src.valor).replace(".",",") : ""; frmLan.pago.checked = !!src.pago;
+  lanUI(); dlgLan.showModal();
+}
+dlgLan.addEventListener("close",()=>{
+  if (dlgLan.returnValue!=="save") return;
+  const d = Object.fromEntries(new FormData(frmLan)), valor = parseBRL(d.valor), pago = !!d.pago;
+  if (!valor) return toast("Informe um valor.");
+  const base = {tipo:d.tipo, clienteId:d.clienteId, corretorId:d.tipo==="repasse"?d.corretorId:"", descricao:d.descricao.trim(), valor};
+  if (editingLan){
+    const era = editingLan.pago; Object.assign(editingLan, base, {data:d.data});
+    if (pago && !era) receber(editingLan); else if (!pago){ editingLan.pago = false; delete editingLan.dataPag; }
+  } else {
+    const n = d.tipo==="honorario" ? Math.max(1, Math.min(60, parseInt(d.parcelas)||1)) : 1;
+    for (let i=0; i<n; i++){
+      const l = {id:uid(), ...base, data:addMonths(d.data,i), pago:false, descricao: n>1 ? `${base.descricao||"Honorários"} (parcela ${i+1}/${n})` : base.descricao};
+      state.lancamentos.push(l); if (pago && i===0) receber(l);
+    }
+  }
+  save(); render();
+});
+$("#btnLanDel").addEventListener("click",()=>{ if (editingLan && confirm("Excluir este lançamento?")){ state.lancamentos = state.lancamentos.filter(x=>x!==editingLan); save(); dlgLan.close("cancel"); render(); } });
+function pagarRepasses(k){
+  const itens = state.lancamentos.filter(l=>l.tipo==="repasse" && !l.pago && l.corretorId===k.id); if (!itens.length) return;
+  const total = itens.reduce((n,l)=>n+l.valor,0);
+  if (!confirm(`Marcar ${itens.length} repasse(s) de ${k.nome} como pagos (total ${brl(total)})?`)) return;
+  itens.forEach(l=>{ l.pago = true; l.dataPag = today(); }); save(); render();
+  if (k.tel) openMsg({nome:k.nome, tel:k.tel}, `Olá, ${k.nome.split(" ")[0]}! Tudo bem? Fizemos o repasse das suas comissões:\n\n`
+    + itens.map(l=>`• ${l.descricao||cliById(l.clienteId)?.nome||"Comissão"}: ${brl(l.valor)}`).join("\n") + `\n\n*Total: ${brl(total)}*${k.pix?`\nPIX: ${k.pix}`:""}\n\nObrigado pela parceria!`);
+}
+function finCsv(){
+  const T = {honorario:"Honorário", repasse:"Repasse", despesa:"Despesa"}, q = v => `"${String(v??"").replace(/"/g,'""')}"`;
+  const rows = state.lancamentos.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(l=>[fmtDate(l.data),T[l.tipo],cliById(l.clienteId)?.nome,corById(l.corretorId)?.nome,l.descricao,String(l.valor).replace(".",","),l.pago?"Sim":"Não",fmtDate(l.dataPag)].map(q).join(";"));
+  download(`financeiro-${today()}.csv`, "﻿"+[["Vencimento/Data","Tipo","Cliente","Parceiro","Descrição","Valor","Pago/Recebido","Data do pagamento"].map(q).join(";"), ...rows].join("\r\n"), "text/csv");
+}
 const linkOptions = v => `<option value="">Não vinculada</option>`
   + `<optgroup label="Parceiros">${sortedCors().map(k=>`<option value="par:${k.id}"${v.tipo==="parceiro"&&v.ref===k.id?" selected":""}>${esc(k.nome)}</option>`).join("")}</optgroup>`
   + `<optgroup label="Clientes">${sortedClis().map(c=>`<option value="cli:${c.id}"${v.tipo==="cliente"&&v.ref===c.id?" selected":""}>${esc(c.nome)}</option>`).join("")}</optgroup>`;
@@ -947,7 +1090,7 @@ const frmCor = $("#frmCor"), dlgCor = $("#dlgCor"); let editingCor = null;
 function openCor(k){
   editingCor = k||null; frmCor.reset();
   $("#corTitle").textContent = k?"Editar parceiro":"Novo parceiro"; $("#btnCorDel").hidden = !k;
-  if (k) for (const f of ["nome","tel","email","regiao","pix","notas"]) frmCor[f].value = k[f]||"";
+  if (k) for (const f of ["nome","tel","email","regiao","pix","comissao","notas"]) frmCor[f].value = k[f]||"";
   dlgCor.showModal();
 }
 dlgCor.addEventListener("close",()=>{
@@ -1155,6 +1298,9 @@ document.addEventListener("click", async e=>{
     case "import": return $("#impFile").click();
     case "cor-new": return openCor();
     case "ev-new": return openEv();
+    case "lan-new": return openLan();
+    case "lan-cli": return openLan(null, {clienteId:c.id, descricao:"Honorários"});
+    case "lan-csv": return finCsv();
     case "csv": return csv();
     case "backup": return backup();
     case "restore": return $("#fileImport").click();
@@ -1188,6 +1334,11 @@ document.addEventListener("click", async e=>{
   if (ds.triIgnall){ const v = state.conversas.find(x=>x.id===ds.triIgnall); const novos = Object.values(v.anexos).filter(a=>a.status==="novo");
     if (!confirm(`Ignorar os ${novos.length} anexo(s) ainda não organizados de “${v.titulo}”?`)) return;
     for (const a of novos){ a.status = "ignorado"; idb.del(a.fileId).catch(()=>{}); a.fileId = null; } save(); return render(); }
+  if (ds.lanEdit) return openLan(state.lancamentos.find(x=>x.id===ds.lanEdit));
+  if (ds.lanPagar){ receber(state.lancamentos.find(x=>x.id===ds.lanPagar)); save(); return render(); }
+  if (ds.lanCobrar){ const l = state.lancamentos.find(x=>x.id===ds.lanCobrar), cl = cliById(l.clienteId);
+    return openMsg(cl, `Olá, ${cl.nome.split(" ")[0]}! Tudo bem? Passando para lembrar da parcela de honorários de ${brl(l.valor)} com vencimento em ${fmtDate(l.data)}. Qualquer dúvida, estamos à disposição.`); }
+  if (ds.repPagar) return pagarRepasses(corById(ds.repPagar));
   if (ds.evEdit) return openEv(state.agenda.find(x=>x.id===ds.evEdit));
   if (ds.evDone){ state.agenda.find(x=>x.id===ds.evDone).feito = true; save(); return render(); }
   if (ds.evLembrar){ const ev = state.agenda.find(x=>x.id===ds.evLembrar), cl = cliById(ev.clienteId);
@@ -1213,6 +1364,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("change",e=>{
   const t = e.target;
+  if (t.id==="finMes"){ finMes = t.value; return render(); }
   if (t.dataset.convLink){ const v = state.conversas.find(x=>x.id===t.dataset.convLink); const [tp, ref] = t.value.split(":");
     v.tipo = tp==="par"?"parceiro":tp==="cli"?"cliente":""; v.ref = ref||""; save(); render(); }
 });

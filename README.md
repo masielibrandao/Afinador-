@@ -14,6 +14,12 @@ Central de comando do escritório para organizar o atendimento feito pelo WhatsA
   - Clientes, com a competência da JF-MA por município.
   - Documentos por parceiro e por cliente.
   - Agenda: perícias, audiências, prazos e retornos.
+- **Financeiro:**
+  - honorários com parcelas mensais;
+  - cobrança do cliente pelo WhatsApp;
+  - despesas e resultado do mês;
+  - exportação em CSV;
+  - repasse automático da comissão do parceiro (% definida no cadastro dele) quando o honorário é recebido, com o botão “Paguei e avisar no WhatsApp”.
 - **Parceiros (corretores):** clientes de cada parceiro, documentos pendentes e cobrança pelo WhatsApp.
 
 ## Como trazer as conversas do WhatsApp Business (sem nuvem de terceiros)
